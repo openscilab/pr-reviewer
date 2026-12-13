@@ -108,7 +108,7 @@ def run() -> int:
     event_path = os.environ.get("GITHUB_EVENT_PATH", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     token = os.environ.get("BOT_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
-    config_path = os.environ.get("PR_REVIEWER_CONFIG", ".pr-reviewer.toml")
+    config_path = os.environ.get("PR_REVIEWER_CONFIG", ".pr-reviewer")
 
     if not event_path or not os.path.isfile(event_path):
         raise ReviewerError("GITHUB_EVENT_PATH is missing.")

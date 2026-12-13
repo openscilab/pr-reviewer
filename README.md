@@ -70,7 +70,7 @@ jobs:
 > `BOT_GITHUB_TOKEN` should be a GitHub token with permission to read pull requests and write reviews and comments. `AI_API_KEY` should be an API key for your selected AI provider.
 
 
-Create a `.pr-reviewer.toml` file in your repository root:
+Create a `.pr-reviewer` file in your repository root:
 
 ```toml
 [reviewer]
