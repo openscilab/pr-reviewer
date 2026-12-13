@@ -1,3 +1,4 @@
+"""Common utilities and exceptions for PR Reviewer."""
 
 from __future__ import annotations
 import requests
@@ -14,7 +15,15 @@ def http_request(
     body: bytes | str | None = None,
     timeout: int = 60,
 ) -> tuple[int, str]:
+    """
+    Send an HTTP request and handle request errors.
 
+    :param url: Request URL.
+    :param method: HTTP request method.
+    :param headers: Request headers.
+    :param body: Request body.
+    :param timeout: Request timeout in seconds.
+    """
     data = body.encode("utf-8") if isinstance(body, str) else body
 
     try:
