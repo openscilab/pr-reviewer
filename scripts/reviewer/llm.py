@@ -1,11 +1,10 @@
+# -*- coding: utf-8 -*-
 """AI provider integration for generating pull request reviews."""
 
 from __future__ import annotations
-
 import json
 import os
 import urllib.parse
-
 from reviewer.config import AIConfig
 from reviewer.utils import ReviewerError, http_request
 
