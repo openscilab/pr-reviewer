@@ -1,3 +1,5 @@
+"""AI provider integration for generating pull request reviews."""
+
 from __future__ import annotations
 
 import json
@@ -9,6 +11,13 @@ from reviewer.utils import ReviewerError, http_request
 
 
 def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
+    """
+    Generate a review using the configured AI provider.
+
+    :param ai: AI provider configuration.
+    :param system_prompt: System instructions for the AI provider.
+    :param user_prompt: User prompt containing pull request information.
+    """
     api_key = os.environ.get(ai.api_key_env, "").strip()
     if not api_key:
         raise ReviewerError(f"Environment variable '{ai.api_key_env}' is not set.")
