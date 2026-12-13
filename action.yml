@@ -19,7 +19,7 @@ inputs:
   config_path:
     description: Path to the PR Reviewer configuration file
     required: false
-    default: .pr-reviewer.toml
+    default: .pr-reviewer
 
   python_version:
     description: Python version
