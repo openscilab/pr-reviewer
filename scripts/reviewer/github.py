@@ -11,6 +11,7 @@ from reviewer.utils import ReviewerError, http_request
 
 class GitHubClient:
     """Provide methods for interacting with the GitHub API."""
+    
     def __init__(self, token: str, repo: str) -> None:
         """
         Initialize the GitHub client.

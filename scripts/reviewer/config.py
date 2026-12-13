@@ -13,6 +13,7 @@ from reviewer.utils import ReviewerError
 @dataclass(frozen=True)
 class ReviewerConfig:
     """Store pull request reviewer configuration."""
+
     mention: str = "@pr-reviewer review"
     allowed_users: list[str] = field(default_factory=list)
     post_pr_comment: bool = True
@@ -24,6 +25,7 @@ class ReviewerConfig:
 @dataclass(frozen=True)
 class AIConfig:
     """Store AI provider configuration."""
+
     provider: str = "gemini"
     model: str = "gemini-2.5-flash"
     temperature: float = 0.1
@@ -35,6 +37,7 @@ class AIConfig:
 @dataclass(frozen=True)
 class PromptConfig:
     """Store system prompt configuration."""
+
     system: str = (
         "You are a senior software engineer reviewing a GitHub pull request. "
         "Focus on bugs, security issues, edge cases, breaking changes, and missing tests. "
@@ -45,6 +48,7 @@ class PromptConfig:
 @dataclass(frozen=True)
 class AppConfig:
     """Store the application configuration."""
+    
     reviewer: ReviewerConfig
     ai: AIConfig
     prompt: PromptConfig
