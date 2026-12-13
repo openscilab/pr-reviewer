@@ -43,7 +43,31 @@ It supports Gemini, OpenAI, Anthropic, and OpenRouter, with customizable review 
 
 ## Installation
 
-TODO
+PR-Reviewer is available as a GitHub Action. Add the following workflow to `.github/workflows/pr-reviewer.yml`:
+
+```yaml
+name: PR Reviewer
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    if: github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR Reviewer
+        uses: openscilab/pr-reviewer@v0.1
+        with:
+          bot_github_token: ${{ secrets.BOT_GITHUB_TOKEN }}
+          ai_api_key: ${{ secrets.AI_API_KEY }}
+```
 
 ## Usage
 TODO
