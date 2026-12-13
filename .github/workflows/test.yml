@@ -52,7 +52,7 @@ jobs:
           python -m bandit -r scripts
           python -m pydocstyle -v
         if: matrix.python-version == env.TEST_PYTHON_VERSION
-      #- name: Version check
-      #  run: |
-      #    python otherfiles/version_check.py
-      #  if: matrix.python-version == env.TEST_PYTHON_VERSION
+      - name: Version check
+        run: |
+          python otherfiles/version_check.py
+        if: matrix.python-version == env.TEST_PYTHON_VERSION
