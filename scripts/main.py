@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serverless GitHub Actions PR Reviewer (read-only code, comment/review only)."""
+"""PR Reviewer main."""
 
 from __future__ import annotations
 
