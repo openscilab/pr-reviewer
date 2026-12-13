@@ -4,31 +4,25 @@ import os
 import sys
 import codecs
 Failed = 0
-MEMOR_VERSION = "1.4"
+PR_REVIEWER_VERSION = "0.1"
 
 
-SETUP_ITEMS = [
-    "version='{0}'",
-    'https://github.com/openscilab/memor/tarball/v{0}']
-README_ITEMS = [
-    "[Version {0}](https://github.com/openscilab/memor/archive/v{0}.zip)",
-    "pip install memor=={0}"]
+README_ITEMS = ["openscilab/pr-reviewer@v{0}"]
 CHANGELOG_ITEMS = [
     "## [{0}]",
-    "https://github.com/openscilab/memor/compare/v{0}...dev",
+    "https://github.com/openscilab/pr-reviewer/compare/v{0}...dev",
     "[{0}]:"]
-PARAMS_ITEMS = ['MEMOR_VERSION = "{0}"']
-META_ITEMS = ['% set version = "{0}" %']
-ISSUE_TEMPLATE_ITEMS = ["- Memor {0}"]
+PARAMS_ITEMS = ['"User-Agent": "pr-reviewer/{0}"']
+TESTS_ITEMS = ['"User-Agent"] == "pr-reviewer/{0}"']
+ISSUE_TEMPLATE_ITEMS = ["- PR-Reviewer {0}"]
 SECURITY_ITEMS = ["| {0}           | :white_check_mark: |", "| < {0}         | :x:                |"]
 
 FILES = {
-    os.path.join("otherfiles", "meta.yaml"): META_ITEMS,
-    "setup.py": SETUP_ITEMS,
     "README.md": README_ITEMS,
     "CHANGELOG.md": CHANGELOG_ITEMS,
     "SECURITY.md": SECURITY_ITEMS,
-    os.path.join("memor", "params.py"): PARAMS_ITEMS,
+    os.path.join("scripts", "reviewer", "github.py"): PARAMS_ITEMS,
+    os.path.join("tests", "test_github.py"): TESTS_ITEMS,
     os.path.join(".github", "ISSUE_TEMPLATE", "bug_report.yml"): ISSUE_TEMPLATE_ITEMS,
 }
 
@@ -55,7 +49,7 @@ if __name__ == "__main__":
             file_content = codecs.open(
                 file_name, "r", "utf-8", 'ignore').read()
             for test_item in FILES[file_name]:
-                if file_content.find(test_item.format(MEMOR_VERSION)) == -1:
+                if file_content.find(test_item.format(PR_REVIEWER_VERSION)) == -1:
                     print("Incorrect version tag in " + file_name)
                     Failed += 1
                     break
