@@ -1,0 +1,2 @@
+requests==2.32.2
+memor==1.4
