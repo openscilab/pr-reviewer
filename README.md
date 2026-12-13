@@ -3,6 +3,7 @@
     <br/>
     <a href="https://www.python.org/"><img src="https://img.shields.io/badge/built%20with-Python3-green.svg" alt="built with Python3"></a>
     <a href="https://github.com/openscilab/pr-reviewer"><img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/openscilab/pr-reviewer"></a>
+    <a href="https://github.com/openscilab/pr-reviewer"><img src="https://img.shields.io/github/stars/openscilab/pr-reviewer.svg?style=social&label=Stars"></a>
 </div>
 
 ----------
@@ -13,16 +14,7 @@
 PR-Reviewer is an AI-powered GitHub Action that automatically reviews pull requests using large language models (LLMs). It analyzes pull request descriptions and code changes, identifies potential issues, and posts review results directly to GitHub.
 It supports Gemini, OpenAI, Anthropic, and OpenRouter, with customizable review prompts and configuration options.
 </p>
-<table>
-    <tr>
-        <td align="center">Github Stars</td>
-        <td align="center">
-            <a href="https://github.com/openscilab/pr-reviewer">
-                <img src="https://img.shields.io/github/stars/openscilab/pr-reviewer.svg?style=social&label=Stars">
-            </a>
-        </td>
-    </tr>
-</table>
+
 <table>
     <tr> 
         <td align="center">Branch</td>
