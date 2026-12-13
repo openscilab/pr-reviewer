@@ -1,3 +1,5 @@
+"""Pull request review workflow and prompt generation utilities."""
+
 from __future__ import annotations
 
 import json
@@ -13,6 +15,13 @@ from reviewer.utils import ReviewerError
 
 
 def filter_diff(diff_text: str, ignore_patterns: list[str], max_chars: int) -> tuple[str, bool]:
+    """
+    Filter ignored files and truncate the pull request diff.
+
+    :param diff_text: Original pull request diff.
+    :param ignore_patterns: File patterns to exclude from the review.
+    :param max_chars: Maximum allowed diff length.
+    """
     if not diff_text.strip():
         return "", False
 
@@ -48,6 +57,14 @@ def build_prompt(
     extra_note: str,
     truncated: bool,
 ) -> str:
+    """
+    Build the AI review prompt from pull request information.
+
+    :param pr: Pull request information.
+    :param diff_text: Filtered pull request diff.
+    :param extra_note: Additional instructions from the comment.
+    :param truncated: Whether the diff was truncated.
+    """
     template = PromptTemplate(
         title="GitHub Pull Request Review",
         content=(
@@ -87,6 +104,7 @@ def build_prompt(
 
 
 def run() -> int:
+    """Run the pull request review workflow."""
     event_path = os.environ.get("GITHUB_EVENT_PATH", "")
     repo = os.environ.get("GITHUB_REPOSITORY", "")
     token = os.environ.get("BOT_GITHUB_TOKEN") or os.environ.get("GITHUB_TOKEN", "")
