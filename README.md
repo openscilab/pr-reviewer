@@ -33,9 +33,11 @@ It supports Gemini, OpenAI, Anthropic, and OpenRouter, with customizable review 
 </table>
 
 
-## Installation
+## Usage
 
-PR-Reviewer is available as a GitHub Action. Add the following workflow to `.github/workflows/pr-reviewer.yml`:
+PR-Reviewer is available as a GitHub Action.
+
+Add the following workflow to `.github/workflows/pr-reviewer.yml`:
 
 ```yaml
 name: PR Reviewer
@@ -67,7 +69,6 @@ jobs:
 > [!NOTE]
 > `BOT_GITHUB_TOKEN` should be a GitHub token with permission to read pull requests and write reviews and comments. `AI_API_KEY` should be an API key for your selected AI provider.
 
-## Usage
 
 Create a `.pr-reviewer.toml` file in your repository root:
 
