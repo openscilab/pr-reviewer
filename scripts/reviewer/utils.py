@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """Common utilities and exceptions for PR Reviewer."""
 
 from __future__ import annotations

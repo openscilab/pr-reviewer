@@ -1,12 +1,10 @@
+# -*- coding: utf-8 -*-
 """Configuration models and loading utilities for PR Reviewer."""
 
 from __future__ import annotations
-
 import os
 import tomllib
-
 from dataclasses import dataclass, field
-
 from reviewer.utils import ReviewerError
 
 
