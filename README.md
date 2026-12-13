@@ -1,9 +1,9 @@
 <div align="center">
-    <img src="https://github.com/openscilab/pr-reviewer/raw/main/otherfiles/logo.png" alt="PR-Reviewer Logo" width="424">
-    <h1>PR-Reviewer: ...</h1>
+    <h1>PR-Reviewer: AI-powered GitHub Pull Request Reviewer</h1>
     <br/>
     <a href="https://www.python.org/"><img src="https://img.shields.io/badge/built%20with-Python3-green.svg" alt="built with Python3"></a>
     <a href="https://github.com/openscilab/pr-reviewer"><img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/openscilab/pr-reviewer"></a>
+    <a href="https://github.com/openscilab/pr-reviewer"><img src="https://img.shields.io/github/stars/openscilab/pr-reviewer.svg?style=social&label=Stars"></a>
 </div>
 
 ----------
@@ -11,18 +11,10 @@
 
 ## Overview
 <p align="justify">
-TODO
+PR-Reviewer is an AI-powered GitHub Action that automatically reviews pull requests using large language models (LLMs). It analyzes pull request descriptions and code changes, identifies potential issues, and posts review results directly to GitHub.
+It supports Gemini, OpenAI, Anthropic, and OpenRouter, with customizable review prompts and configuration options.
 </p>
-<table>
-    <tr>
-        <td align="center">Github Stars</td>
-        <td align="center">
-            <a href="https://github.com/openscilab/pr-reviewer">
-                <img src="https://img.shields.io/github/stars/openscilab/pr-reviewer.svg?style=social&label=Stars">
-            </a>
-        </td>
-    </tr>
-</table>
+
 <table>
     <tr> 
         <td align="center">Branch</td>
@@ -41,12 +33,95 @@ TODO
 </table>
 
 
-## Installation
-
-TODO
-
 ## Usage
-TODO
+
+PR-Reviewer is available as a GitHub Action.
+
+Add the following workflow to `.github/workflows/pr-reviewer.yml`:
+
+```yaml
+name: PR Reviewer
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  review:
+    if: github.event.issue.pull_request
+    runs-on: ubuntu-latest
+    steps:
+      - name: PR Reviewer
+        uses: openscilab/pr-reviewer@v0.1
+        with:
+          bot_github_token: ${{ secrets.BOT_GITHUB_TOKEN }}
+          ai_api_key: ${{ secrets.AI_API_KEY }}
+```
+
+> [!NOTE]
+> Add `BOT_GITHUB_TOKEN` and `AI_API_KEY` to your repository secrets.
+
+> [!NOTE]
+> `BOT_GITHUB_TOKEN` should be a GitHub token with permission to read pull requests and write reviews and comments. `AI_API_KEY` should be an API key for your selected AI provider.
+
+
+Create a `.pr-reviewer.toml` file in your repository root:
+
+```toml
+[reviewer]
+mention = "@pr-reviewer review"
+allowed_users = ["your-github-username"]
+max_diff_chars = 60000
+ignore_patterns = ["*.lock", "dist/*"]
+
+[ai]
+provider = "gemini"
+model = "gemini-2.5-flash"
+temperature = 0.1
+max_tokens = 2048
+
+[prompt]
+system = """
+You are a senior software engineer reviewing a GitHub pull request.
+Focus on bugs, security issues, edge cases, breaking changes, and missing tests.
+Be concise, specific, and constructive.
+"""
+```
+
+Comment on a pull request using the configured mention:
+
+```
+@pr-reviewer review
+```
+
+You can also provide additional instructions:
+
+```
+@pr-reviewer review
+Focus on security vulnerabilities and performance issues.
+```
+
+PR-Reviewer checks the comment author against `allowed_users`, analyzes the pull request diff, and posts the AI-generated review.
+
+### Configuration options
+
+| Option | Default | Description |
+|---|---|---|
+| `mention` | `@pr-reviewer review` | Comment command that triggers the review. |
+| `allowed_users` | `[]` | GitHub usernames allowed to trigger reviews. |
+| `max_diff_chars` | `60000` | Maximum number of diff characters processed. |
+| `ignore_patterns` | `[]` | File patterns excluded from the review. |
+| `provider` | `gemini` | AI provider. Supported values: `gemini`, `openai`, `anthropic`, `openrouter`. |
+| `model` | `gemini-2.5-flash` | AI model used for the review. |
+| `temperature` | `0.1` | Controls the randomness of AI responses. |
+| `max_tokens` | `2048` | Maximum number of tokens generated. |
+| `base_url` | `""` | Optional custom API base URL. |
+| `system`   | Senior software engineer | Custom system prompt.|
 
 ## Issues & bug reports
 
