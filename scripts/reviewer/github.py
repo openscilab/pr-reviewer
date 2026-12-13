@@ -1,11 +1,9 @@
+# -*- coding: utf-8 -*-
 """GitHub API client for pull request reviews and comments."""
 
 from __future__ import annotations
-
 import json
-
 from typing import Any
-
 from reviewer.utils import ReviewerError, http_request
 
 
