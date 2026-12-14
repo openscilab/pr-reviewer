@@ -132,6 +132,22 @@ PR-Reviewer checks the comment author against `allowed_users`, analyzes the pull
 | `base_url` | `""` | Optional custom API base URL. |
 | `system`   | Senior software engineer | Custom system prompt.|
 
+
+## Security considerations
+
+> [!IMPORTANT]
+> Before using PR-Reviewer in your repository, consider the following security recommendations.
+
+- **Restrict authorized users:** Configure `allowed_users` with trusted GitHub usernames only. Users listed in this option can trigger AI reviews.
+- **Use least-privilege tokens:** Grant `BOT_GITHUB_TOKEN` only the permissions required to read pull requests and write reviews and comments.
+- **Protect repository secrets:** Store `BOT_GITHUB_TOKEN` and `AI_API_KEY` as GitHub Actions secrets. Never expose them in configuration files, prompts, pull request comments, or code.
+- **Review AI provider policies:** Pull request descriptions, comments, and code diffs are sent to your configured AI provider. Review its data handling, privacy, and retention policies before sending sensitive information.
+- **Be aware of prompt injection:** Pull request content is untrusted input. Although PR-Reviewer includes prompt-injection mitigations, AI-generated reviews are not guaranteed to be immune to manipulation.
+- **Verify AI-generated reviews:** Manually inspect AI-generated suggestions before applying changes, approving pull requests, or merging code.
+- **Use trusted AI endpoints:** If you configure a custom `base_url`, ensure it belongs to a trusted provider, as repository content and your AI API key may be sent to that endpoint.
+- **Limit workflow permissions:** Configure GitHub Actions permissions to grant only the access required by PR-Reviewer.
+
+
 ## Issues & bug reports
 
 Just fill an issue and describe it. We'll check it ASAP! or send an email to [pr-reviewer@openscilab.com](mailto:pr-reviewer@openscilab.com "pr-reviewer@openscilab.com"). 
