@@ -135,7 +135,8 @@ PR-Reviewer checks the comment author against `allowed_users`, analyzes the pull
 
 ## Security considerations
 
-Before using PR-Reviewer in your repository, consider the following security recommendations:
+> [!IMPORTANT]
+> Before using PR-Reviewer in your repository, consider the following security recommendations.
 
 - **Restrict authorized users:** Configure `allowed_users` with trusted GitHub usernames only. Users listed in this option can trigger AI reviews.
 - **Use least-privilege tokens:** Grant `BOT_GITHUB_TOKEN` only the permissions required to read pull requests and write reviews and comments.
