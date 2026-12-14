@@ -34,6 +34,7 @@ def http_request(
             headers=headers or {},
             data=data,
             timeout=timeout,
+            allow_redirects=False,
         )
 
         response.raise_for_status()
@@ -46,13 +47,10 @@ def http_request(
     except requests.HTTPError as exc:
         response = exc.response
         status_code = response.status_code if response is not None else "unknown"
-        err_body = response.text if response is not None else ""
 
         raise ReviewerError(
-            f"HTTP {status_code} from {url}: {err_body[:500]}"
-        ) from exc
+            f"HTTP {status_code} request failed."
+        ) from None
 
-    except requests.RequestException as exc:
-        raise ReviewerError(
-            f"Network error for {url}: {exc}"
-        ) from exc
+    except requests.RequestException:
+        raise ReviewerError("Network request failed.") from None

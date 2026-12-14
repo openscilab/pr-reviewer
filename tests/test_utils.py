@@ -172,7 +172,7 @@ def test_http_request_network_error(monkeypatch):
 
     monkeypatch.setattr(requests, "request", mock_request)
 
-    with pytest.raises(ReviewerError, match="Network error"):
+    with pytest.raises(ReviewerError, match="Network request failed"):
         http_request("https://example.com")
 
 
@@ -182,5 +182,65 @@ def test_http_request_timeout_error(monkeypatch):
 
     monkeypatch.setattr(requests, "request", mock_request)
 
-    with pytest.raises(ReviewerError, match="Network error"):
+    with pytest.raises(ReviewerError, match="Network request failed"):
         http_request("https://example.com")
+
+
+
+def test_http_request_disables_redirects(monkeypatch):
+    captured = {}
+
+    def mock_request(**kwargs):
+        captured.update(kwargs)
+
+        class Response:
+            status_code = 200
+            content = b"OK"
+
+            def raise_for_status(self):
+                pass
+
+        return Response()
+
+    monkeypatch.setattr(requests, "request", mock_request)
+
+    http_request("https://example.com")
+
+    assert captured["allow_redirects"] is False
+
+
+def test_http_request_http_error_sanitized(monkeypatch):
+    secret = "secret-token"
+    url = f"https://example.com?key={secret}"
+
+    def mock_request(**kwargs):
+        response = requests.Response()
+        response.status_code = 401
+        response._content = secret.encode()
+        response.url = url
+        raise requests.HTTPError(secret, response=response)
+
+    monkeypatch.setattr(requests, "request", mock_request)
+
+    with pytest.raises(ReviewerError) as exc:
+        http_request(url)
+
+    assert secret not in str(exc.value)
+    assert url not in str(exc.value)
+
+
+def test_http_request_network_error_sanitized(monkeypatch):
+    secret = "secret-token"
+    url = f"https://example.com?key={secret}"
+
+    def mock_request(**kwargs):
+        raise requests.ConnectionError(f"Failed: {url}")
+
+    monkeypatch.setattr(requests, "request", mock_request)
+
+    with pytest.raises(ReviewerError) as exc:
+        http_request(url)
+
+    assert secret not in str(exc.value)
+    assert url not in str(exc.value)
+    assert exc.value.__cause__ is None
