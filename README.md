@@ -56,6 +56,12 @@ jobs:
     if: github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      
       - name: PR Reviewer
         uses: openscilab/pr-reviewer@v0.1
         with:
@@ -83,8 +89,8 @@ max_diff_chars = 60000
 ignore_patterns = ["*.lock", "dist/*"]
 
 [ai]
-provider = "gemini"
-model = "gemini-2.5-flash"
+provider = "openrouter"
+model = "openrouter/free"
 temperature = 0.1
 max_tokens = 2048
 
