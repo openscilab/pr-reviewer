@@ -56,6 +56,9 @@ jobs:
     if: github.event.issue.pull_request
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      
       - name: PR Reviewer
         uses: openscilab/pr-reviewer@v0.1
         with:
