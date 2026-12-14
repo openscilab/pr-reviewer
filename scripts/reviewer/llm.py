@@ -43,7 +43,7 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
         data = json.loads(raw)
         candidates = data.get("candidates") or []
         if not candidates:
-            raise ReviewerError(f"Gemini returned no candidates: {raw[:400]}")
+            raise ReviewerError("Gemini returned no candidates.")
         parts = candidates[0].get("content", {}).get("parts", [])
         text = "".join(p.get("text", "") for p in parts if isinstance(p, dict)).strip()
         if not text:
@@ -95,7 +95,7 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
     data = json.loads(raw)
     choices = data.get("choices") or []
     if not choices:
-        raise ReviewerError(f"{ai.provider} returned no choices: {raw[:400]}")
+        raise ReviewerError(f"{ai.provider} returned no choices.")
     text = (choices[0].get("message", {}).get("content") or "").strip()
     if not text:
         raise ReviewerError(f"{ai.provider} returned empty text.")
