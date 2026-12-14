@@ -9,7 +9,6 @@ class ReviewerError(Exception):
     """Raised on invalid configuration, network errors, or API failures."""
 
 
-
 def http_request(
     url: str,
     method: str = "GET",
