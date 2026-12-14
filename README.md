@@ -83,8 +83,8 @@ max_diff_chars = 60000
 ignore_patterns = ["*.lock", "dist/*"]
 
 [ai]
-provider = "gemini"
-model = "gemini-2.5-flash"
+provider = "openrouter"
+model = "openrouter/free"
 temperature = 0.1
 max_tokens = 2048
 
