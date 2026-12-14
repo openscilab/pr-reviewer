@@ -375,3 +375,46 @@ def test_openrouter_empty_content(monkeypatch):
 
     with pytest.raises(ReviewerError, match="openrouter returned empty text"):
         llm.call_llm(ai, "system", "user")
+
+
+def test_gemini_no_candidates_error_is_sanitized(ai_config, monkeypatch):
+    secret = "secret-api-key"
+    monkeypatch.setenv("TEST_AI_KEY", secret)
+
+    monkeypatch.setattr(
+        llm,
+        "http_request",
+        lambda *a, **k: (
+            200,
+            json.dumps({"error": {"message": secret}}),
+        ),
+    )
+
+    with pytest.raises(ReviewerError) as exc:
+        llm.call_llm(ai_config, "system", "user")
+
+    assert secret not in str(exc.value)
+
+
+def test_openai_no_choices_error_is_sanitized(monkeypatch):
+    secret = "secret-api-key"
+    monkeypatch.setenv("TEST_AI_KEY", secret)
+
+    ai = AIConfig(
+        provider="openai",
+        api_key_env="TEST_AI_KEY",
+    )
+
+    monkeypatch.setattr(
+        llm,
+        "http_request",
+        lambda *a, **k: (
+            200,
+            json.dumps({"error": {"message": secret}}),
+        ),
+    )
+
+    with pytest.raises(ReviewerError) as exc:
+        llm.call_llm(ai, "system", "user")
+
+    assert secret not in str(exc.value)
