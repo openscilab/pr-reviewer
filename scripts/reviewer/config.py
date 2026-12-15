@@ -28,6 +28,7 @@ class AIConfig:
     model: str = "gemini-2.5-flash"
     temperature: float = 0.1
     max_tokens: int = 2048
+    timeout: int = 120
     api_key_env: str = "AI_API_KEY"
     base_url: str = ""
 
@@ -79,6 +80,10 @@ def load_config(path: str) -> AppConfig:
     max_diff_chars = int(rev.get("max_diff_chars", 60_000))
     if max_diff_chars <= 0:
         raise ReviewerError("max_diff_chars must be > 0.")
+    
+    timeout = int(ai.get("timeout", 120))
+    if timeout <= 0:
+        raise ReviewerError("timeout must be > 0.")
 
     return AppConfig(
         reviewer=ReviewerConfig(
@@ -94,6 +99,7 @@ def load_config(path: str) -> AppConfig:
             model=str(ai.get("model", "gemini-2.5-flash")).strip(),
             temperature=float(ai.get("temperature", 0.1)),
             max_tokens=int(ai.get("max_tokens", 2048)),
+            timeout=timeout,
             api_key_env=str(ai.get("api_key_env", "AI_API_KEY")).strip(),
             base_url=str(ai.get("base_url", "")).strip().rstrip("/"),
         ),
