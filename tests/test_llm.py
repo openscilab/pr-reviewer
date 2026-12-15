@@ -53,7 +53,6 @@ def test_gemini_success(ai_config, monkeypatch):
     assert payload["contents"][0]["parts"][0]["text"] == "user"
     assert payload["generationConfig"]["temperature"] == 0.2
     assert payload["generationConfig"]["maxOutputTokens"] == 100
-    
 
 
 def test_gemini_model_path_not_duplicated(ai_config, monkeypatch):
