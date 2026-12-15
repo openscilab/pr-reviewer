@@ -7,9 +7,10 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ## [0.1] - 2026-12-15
 ### Added
-- Item1
-- Item2
-- Item3
+- Gemini provider
+- OpenAI provider
+- Anthropic provider
+- Openrouter provider
 
 
 [Unreleased]: https://github.com/openscilab/pr-reviewer/compare/v0.1...dev
