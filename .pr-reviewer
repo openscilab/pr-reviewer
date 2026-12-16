@@ -6,9 +6,9 @@ ignore_patterns = ["*.lock", "dist/*"]
 
 [ai]
 provider = "openrouter"
-model = "openrouter/free"
+model = "~z-ai/glm-latest:free"
 temperature = 0.1
-timeout = 150
+timeout = 160
 max_tokens = 65536
 
 [prompt]
