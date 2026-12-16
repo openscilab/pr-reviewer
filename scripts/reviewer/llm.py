@@ -1,4 +1,3 @@
-
 # -*- coding: utf-8 -*-
 """AI provider integration for generating pull request reviews."""
 
