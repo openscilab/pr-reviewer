@@ -447,3 +447,41 @@ def test_custom_timeout(ai_config, monkeypatch):
     monkeypatch.setattr(llm, "http_request", mock_http)
     llm.call_llm(ai_config, "system", "user")
     assert captured["timeout"] == 30
+
+
+@pytest.mark.parametrize(
+    "provider, function",
+    [
+        ("gemini", "call_gemini"),
+        ("openai", "call_openai"),
+        ("anthropic", "call_anthropic"),
+        ("openrouter", "call_openrouter"),
+    ],
+)
+def test_call_llm_delegates_to_provider(
+    monkeypatch,
+    provider,
+    function,
+):
+    monkeypatch.setenv("TEST_AI_KEY", "secret")
+
+    ai = AIConfig(
+        provider=provider,
+        api_key_env="TEST_AI_KEY",
+    )
+    captured = {}
+
+    def mock_provider(ai, system_prompt, user_prompt, api_key):
+        captured["ai"] = ai
+        captured["system_prompt"] = system_prompt
+        captured["user_prompt"] = user_prompt
+        captured["api_key"] = api_key
+        return "Review result"
+
+    monkeypatch.setattr(llm, function, mock_provider)
+
+    assert llm.call_llm(ai, "system", "user") == "Review result"
+    assert captured["ai"] is ai
+    assert captured["system_prompt"] == "system"
+    assert captured["user_prompt"] == "user"
+    assert captured["api_key"] == "secret"
