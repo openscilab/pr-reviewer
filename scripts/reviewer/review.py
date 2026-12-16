@@ -137,15 +137,17 @@ def run() -> int:
     pr_number = int(issue.get("number") or 0)
 
     cfg = load_config(config_path)
-    
-    if not comment_author or comment_author.lower() not in cfg.reviewer.allowed_users:
-        print(f"@{comment_author} is not permitted to trigger reviews.")
-        return 0
-
     mention_re = re.compile(re.escape(cfg.reviewer.mention), re.IGNORECASE)
     match = mention_re.search(comment_body)
     if not match:
         print(f"Trigger '{cfg.reviewer.mention}' not found.")
+        return 0
+
+    if not comment_author or comment_author.lower() not in cfg.reviewer.allowed_users:
+        print(f"@{comment_author} is not permitted to trigger reviews.")
+        if comment_id:
+            gh = GitHubClient(token=token, repo=repo)
+            gh.react_comment(comment_id, "no_entry")
         return 0
 
     extra_note = comment_body[match.end() :].strip()
