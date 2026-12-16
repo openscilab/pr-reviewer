@@ -8,7 +8,7 @@ ignore_patterns = ["*.lock", "dist/*"]
 provider = "openrouter"
 model = "liquid/lfm-3-1.7b:free"
 temperature = 0.1
-timeout = 160
+timeout = 150
 max_tokens = 65536
 
 [prompt]
