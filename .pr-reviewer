@@ -9,7 +9,7 @@ provider = "openrouter"
 model = "openrouter/free"
 temperature = 0.1
 timeout = 250
-max_tokens = 65536
+max_tokens = 131072
 
 [prompt]
 system = """
