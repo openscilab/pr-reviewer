@@ -305,7 +305,20 @@ def test_run_unauthorized_user(monkeypatch, event_file, capsys):
         create_event(author="bob"),
     )
 
+    calls = []
+
+    class FakeGitHub:
+        def react_comment(self, *args):
+            calls.append(args)
+
+    monkeypatch.setattr(
+        review,
+        "GitHubClient",
+        lambda **kwargs: FakeGitHub(),
+    )
+
     assert review.run() == 0
+    assert calls == [(123, "no_entry")]
     assert "not permitted" in capsys.readouterr().out
 
 
