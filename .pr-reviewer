@@ -8,6 +8,7 @@ ignore_patterns = ["*.lock", "dist/*"]
 provider = "openrouter"
 model = "openrouter/free"
 temperature = 0.1
+timeout = 150
 max_tokens = 65536
 
 [prompt]

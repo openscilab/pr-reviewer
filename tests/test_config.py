@@ -21,6 +21,7 @@ def test_default_config_values(config_file):
     assert config.ai.model == "gemini-2.5-flash"
     assert config.ai.temperature == 0.1
     assert config.ai.max_tokens == 2048
+    assert config.ai.timeout == 120
     assert config.prompt.system == PromptConfig.system
 
 
@@ -95,6 +96,12 @@ def test_invalid_max_diff_chars(config_file, value):
         )
 
 
+@pytest.mark.parametrize("value", [0, -1])
+def test_invalid_timeout(config_file, value):
+    with pytest.raises(ReviewerError, match="timeout must be > 0"):
+        load_config(config_file(f"[ai]\ntimeout = {value}"))
+
+
 def test_custom_ai_config(config_file):
     config = load_config(config_file("""
 [ai]
@@ -102,6 +109,7 @@ provider = "OPENAI"
 model = " gpt-test "
 temperature = 0.5
 max_tokens = 500
+timeout = 30
 api_key_env = " CUSTOM_KEY "
 base_url = " https://example.com/// "
 """))
@@ -110,6 +118,7 @@ base_url = " https://example.com/// "
     assert config.ai.model == "gpt-test"
     assert config.ai.temperature == 0.5
     assert config.ai.max_tokens == 500
+    assert config.ai.timeout == 30
     assert config.ai.api_key_env == "CUSTOM_KEY"
     assert config.ai.base_url == " https://example.com///".strip().rstrip("/")
 

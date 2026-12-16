@@ -38,7 +38,7 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
             method="POST",
             headers={"Content-Type": "application/json"},
             body=json.dumps(payload),
-            timeout=120,
+            timeout=ai.timeout,
         )
         data = json.loads(raw)
         candidates = data.get("candidates") or []
@@ -64,7 +64,7 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
             "x-api-key": api_key,
             "anthropic-version": "2023-06-01",
         }
-        _, raw = http_request(url, method="POST", headers=headers, body=json.dumps(payload), timeout=120)
+        _, raw = http_request(url, method="POST", headers=headers, body=json.dumps(payload), timeout=ai.timeout)
         data = json.loads(raw)
         blocks = data.get("content") or []
         text = "".join(b.get("text", "") for b in blocks if b.get("type") == "text").strip()
@@ -91,7 +91,7 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
         headers["HTTP-Referer"] = os.environ.get("GITHUB_SERVER_URL", "https://github.com")
         headers["X-Title"] = os.environ.get("GITHUB_REPOSITORY", "pr-reviewer")
 
-    _, raw = http_request(url, method="POST", headers=headers, body=json.dumps(payload), timeout=120)
+    _, raw = http_request(url, method="POST", headers=headers, body=json.dumps(payload), timeout=ai.timeout)
     data = json.loads(raw)
     choices = data.get("choices") or []
     if not choices:

@@ -48,6 +48,7 @@ def test_gemini_success(ai_config, monkeypatch):
     assert "key=secret" in captured["url"]
 
     payload = json.loads(captured["body"])
+    assert captured["timeout"] == ai_config.timeout
     assert payload["systemInstruction"]["parts"][0]["text"] == "system"
     assert payload["contents"][0]["parts"][0]["text"] == "user"
     assert payload["generationConfig"]["temperature"] == 0.2
@@ -185,6 +186,7 @@ def test_anthropic_success(monkeypatch):
     assert captured["url"] == "https://api.anthropic.com/v1/messages"
     assert captured["headers"]["x-api-key"] == "secret"
     assert captured["headers"]["anthropic-version"] == "2023-06-01"
+    assert captured["timeout"] == ai.timeout
 
     payload = json.loads(captured["body"])
     assert payload["model"] == ai.model
@@ -249,6 +251,7 @@ def test_openai_compatible_success(monkeypatch, provider):
     assert result == "Review result"
     assert captured["url"].endswith("/chat/completions")
     assert captured["headers"]["Authorization"] == "Bearer secret"
+    assert captured["timeout"] == ai.timeout
 
     payload = json.loads(captured["body"])
     assert payload["messages"] == [
@@ -418,3 +421,29 @@ def test_openai_no_choices_error_is_sanitized(monkeypatch):
         llm.call_llm(ai, "system", "user")
 
     assert secret not in str(exc.value)
+
+
+def test_custom_timeout(ai_config, monkeypatch):
+    monkeypatch.setenv("TEST_AI_KEY", "secret")
+    ai_config = AIConfig(
+        provider="gemini",
+        model="test-model",
+        api_key_env="TEST_AI_KEY",
+        timeout=30,
+    )
+
+    captured = {}
+
+    def mock_http(url, **kwargs):
+        captured.update(kwargs)
+        return 200, json.dumps({
+            "candidates": [{
+                "content": {
+                    "parts": [{"text": "OK"}]
+                }
+            }]
+        })
+
+    monkeypatch.setattr(llm, "http_request", mock_http)
+    llm.call_llm(ai_config, "system", "user")
+    assert captured["timeout"] == 30
