@@ -6,10 +6,10 @@ ignore_patterns = ["*.lock", "dist/*"]
 
 [ai]
 provider = "openrouter"
-model = "liquid/lfm-3-1.7b:free"
+model = "openrouter/free"
 temperature = 0.1
-timeout = 150
-max_tokens = 65536
+timeout = 250
+max_tokens = 131072
 
 [prompt]
 system = """
