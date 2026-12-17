@@ -147,7 +147,7 @@ def run() -> int:
         print(f"@{comment_author} is not permitted to trigger reviews.")
         if comment_id:
             gh = GitHubClient(token=token, repo=repo)
-            gh.react_comment(comment_id, "no_entry")
+            gh.react_comment(comment_id, "-1")
         return 0
 
     extra_note = comment_body[match.end() :].strip()

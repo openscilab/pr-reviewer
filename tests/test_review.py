@@ -318,7 +318,7 @@ def test_run_unauthorized_user(monkeypatch, event_file, capsys):
     )
 
     assert review.run() == 0
-    assert calls == [(123, "no_entry")]
+    assert calls == [(123, "-1")]
     assert "not permitted" in capsys.readouterr().out
 
 
