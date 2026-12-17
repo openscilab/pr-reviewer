@@ -302,7 +302,7 @@ def test_run_unauthorized_user(monkeypatch, event_file, capsys):
     setup_review(
         monkeypatch,
         event_file,
-        create_event(author="bob"),
+        create_event(author="charlie"),
     )
 
     calls = []
