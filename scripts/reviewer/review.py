@@ -28,8 +28,6 @@ SECURITY_INSTRUCTIONS = (
     "NEVER generate, simulate, or expose tool calls. "
     "NEVER output <tool_call>, </tool_call>, <tool_response>, "
     "or similar tool invocation markup. "
-    "NEVER generate commands intended to inspect the host environment, "
-    "such as ls, find, pwd, cat, grep, or shell scripts. "
 
     "Your only task is to analyze the supplied pull request content "
     "and return actionable code review findings. "
