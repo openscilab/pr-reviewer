@@ -391,6 +391,63 @@ def test_run_missing_head_sha(monkeypatch, event_file):
         review.run()
 
 
+def test_run_error_adds_confused_reaction(monkeypatch, event_file):
+    setup_review(monkeypatch, event_file)
+
+    calls = []
+
+    class FakeGitHub:
+        def react_comment(self, *args):
+            calls.append(args)
+
+        def get_pr(self, number):
+            raise ReviewerError("GitHub API error")
+
+    monkeypatch.setattr(
+        review,
+        "GitHubClient",
+        lambda **kwargs: FakeGitHub(),
+    )
+
+    with pytest.raises(ReviewerError, match="GitHub API error"):
+        review.run()
+
+    assert calls == [
+        (123, "eyes"),
+        (123, "confused"),
+    ]
+
+
+def test_run_unexpected_error_adds_confused_reaction(
+    monkeypatch,
+    event_file,
+):
+    setup_review(monkeypatch, event_file)
+
+    calls = []
+
+    class FakeGitHub:
+        def react_comment(self, *args):
+            calls.append(args)
+
+        def get_pr(self, number):
+            raise ValueError("Unexpected error")
+
+    monkeypatch.setattr(
+        review,
+        "GitHubClient",
+        lambda **kwargs: FakeGitHub(),
+    )
+
+    with pytest.raises(ValueError, match="Unexpected error"):
+        review.run()
+
+    assert calls == [
+        (123, "eyes"),
+        (123, "confused"),
+    ]
+
+
 def test_run_empty_diff_posts_comment(monkeypatch, event_file):
     setup_review(monkeypatch, event_file)
 
