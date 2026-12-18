@@ -195,7 +195,7 @@ def run() -> int:
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
-     except Exception:
+    except Exception:
         if comment_id:
             gh.react_comment(comment_id, "confused")
         raise
