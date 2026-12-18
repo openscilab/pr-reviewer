@@ -155,42 +155,47 @@ def run() -> int:
 
     if comment_id:
         gh.react_comment(comment_id, "eyes")
+    
+    try:
+        pr = gh.get_pr(pr_number)
+        head_sha = ((pr.get("head") or {}).get("sha") or "").strip()
+        if not head_sha:
+            raise ReviewerError(f"Unable to read head SHA for PR #{pr_number}.")
 
-    pr = gh.get_pr(pr_number)
-    head_sha = ((pr.get("head") or {}).get("sha") or "").strip()
-    if not head_sha:
-        raise ReviewerError(f"Unable to read head SHA for PR #{pr_number}.")
+        raw_diff = gh.get_pr_diff(pr_number)
+        filtered_diff, truncated = filter_diff(
+            raw_diff,
+            ignore_patterns=cfg.reviewer.ignore_patterns,
+            max_chars=cfg.reviewer.max_diff_chars,
+        )
 
-    raw_diff = gh.get_pr_diff(pr_number)
-    filtered_diff, truncated = filter_diff(
-        raw_diff,
-        ignore_patterns=cfg.reviewer.ignore_patterns,
-        max_chars=cfg.reviewer.max_diff_chars,
-    )
+        if not filtered_diff.strip():
+            msg = f"### AI Review (`{cfg.ai.provider}/{cfg.ai.model}`)\n\nNo non-ignored diff changes to review."
+            if cfg.reviewer.post_pr_comment:
+                gh.post_comment(pr_number, msg)
+            else:
+                gh.post_review(pr_number, head_sha, msg, "COMMENT")
+            return 0
 
-    if not filtered_diff.strip():
-        msg = f"### AI Review (`{cfg.ai.provider}/{cfg.ai.model}`)\n\nNo non-ignored diff changes to review."
+        prompt = build_prompt(pr, filtered_diff, extra_note, truncated)
+        system_prompt = f"{cfg.prompt.system}\n\n{SECURITY_INSTRUCTIONS}"
+        review_output = call_llm(cfg.ai, system_prompt, prompt)
+
+        body = (
+            f"### AI Review (`{cfg.ai.provider}` · `{cfg.ai.model}`)\n\n"
+            f"{review_output}\n\n"
+            f"---\n"
+            f"*Requested by @{comment_author} on `{head_sha[:7]}` (read-only code mode).*"
+        )
+
         if cfg.reviewer.post_pr_comment:
-            gh.post_comment(pr_number, msg)
+            gh.post_comment(pr_number, body)
         else:
-            gh.post_review(pr_number, head_sha, msg, "COMMENT")
+            gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
+
+        print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
-
-    prompt = build_prompt(pr, filtered_diff, extra_note, truncated)
-    system_prompt = f"{cfg.prompt.system}\n\n{SECURITY_INSTRUCTIONS}"
-    review_output = call_llm(cfg.ai, system_prompt, prompt)
-
-    body = (
-        f"### AI Review (`{cfg.ai.provider}` · `{cfg.ai.model}`)\n\n"
-        f"{review_output}\n\n"
-        f"---\n"
-        f"*Requested by @{comment_author} on `{head_sha[:7]}` (read-only code mode).*"
-    )
-
-    if cfg.reviewer.post_pr_comment:
-        gh.post_comment(pr_number, body)
-    else:
-        gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
-
-    print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
-    return 0
+     except Exception:
+        if comment_id:
+            gh.react_comment(comment_id, "confused")
+        raise
