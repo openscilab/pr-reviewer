@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ### Added
 - Configurable HTTP request timeout for AI providers through the `timeout` option
 - Reaction to comments from unauthorized users attempting to trigger reviews
+- Reaction to comments when a review fails due to an error
 ### Changed
 - Test system modified
 - `README.md` updated
