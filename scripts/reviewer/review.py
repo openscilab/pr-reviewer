@@ -25,8 +25,7 @@ SECURITY_INSTRUCTIONS = (
     "browser, network tools, or execution environment. "
 
     "NEVER generate, simulate, or expose tool calls. "
-    "NEVER output <tool_call>, </tool_call>, <tool_response>, "
-    "or similar tool invocation markup. "
+    "NEVER output <tool_call>, <tool_response>, or similar tool invocation markup."
 
     "Your only task is to analyze the supplied pull request content "
     "and return actionable code review findings. "
