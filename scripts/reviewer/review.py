@@ -192,6 +192,10 @@ def run() -> int:
                 gh.post_comment(pr_number, msg)
             else:
                 gh.post_review(pr_number, head_sha, msg, "COMMENT")
+
+            if comment_id:
+                gh.react_comment(comment_id, "rocket")
+
             return 0
 
         prompt = build_prompt(pr, filtered_diff, extra_note, truncated)
@@ -209,6 +213,9 @@ def run() -> int:
             gh.post_comment(pr_number, body)
         else:
             gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
+
+        if comment_id:
+            gh.react_comment(comment_id, "rocket")
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
