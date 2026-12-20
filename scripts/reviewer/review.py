@@ -194,7 +194,10 @@ def run() -> int:
                 gh.post_review(pr_number, head_sha, msg, "COMMENT")
 
             if comment_id:
-                gh.react_comment(comment_id, "rocket")
+                try:
+                    gh.react_comment(comment_id, "rocket")
+                except Exception:
+                    print("Warning: failed to add success reaction", file=sys.stderr)
 
             return 0
 
@@ -215,7 +218,10 @@ def run() -> int:
             gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
 
         if comment_id:
-            gh.react_comment(comment_id, "rocket")
+            try:
+                gh.react_comment(comment_id, "rocket")
+            except Exception:
+                print("Warning: failed to add success reaction", file=sys.stderr)
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
