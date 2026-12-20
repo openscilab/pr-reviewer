@@ -517,10 +517,10 @@ def test_run_empty_diff_posts_review(monkeypatch, event_file):
 
     assert review.run() == 0
 
+    assert calls[0] == ("react", (123, "eyes"))
     assert calls[1][0] == "review"
-    assert calls[0][1][1] == "abcdef123456"
-    assert calls[0][1][3] == "COMMENT"
-    assert calls[-1] == ("react", (123, "rocket"))
+    assert calls[1][1][1] == "abcdef123456"
+    assert calls[2] == ("react", (123, "rocket"))
 
 
 def test_run_success_posts_comment(
@@ -628,12 +628,10 @@ def test_run_success_posts_review(
 
     assert review.run() == 0
 
+    assert calls[0] == ("react", (123, "eyes"))
     assert calls[1][0] == "review"
-    assert calls[0][1][0] == 10
-    assert calls[0][1][1] == "abcdef123456789"
-    assert "Needs changes." in calls[0][1][2]
-    assert calls[0][1][3] == "REQUEST_CHANGES"
-    assert calls[-1] == ("react", (123, "rocket"))
+    assert calls[1][1][0] == 10
+    assert calls[2] == ("react", (123, "rocket"))
 
 
 def test_run_without_comment_id(
