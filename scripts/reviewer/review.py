@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 import json
+import sys
 import os
 import re
 import fnmatch
@@ -192,6 +193,13 @@ def run() -> int:
                 gh.post_comment(pr_number, msg)
             else:
                 gh.post_review(pr_number, head_sha, msg, "COMMENT")
+
+            if comment_id:
+                try:
+                    gh.react_comment(comment_id, "rocket")
+                except Exception:
+                    print("Warning: failed to add success reaction", file=sys.stderr)
+
             return 0
 
         prompt = build_prompt(pr, filtered_diff, extra_note, truncated)
@@ -209,6 +217,12 @@ def run() -> int:
             gh.post_comment(pr_number, body)
         else:
             gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
+
+        if comment_id:
+            try:
+                gh.react_comment(comment_id, "rocket")
+            except Exception:
+                print("Warning: failed to add success reaction", file=sys.stderr)
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
