@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 import json
+import sys
 from typing import Any
 from reviewer.utils import ReviewerError, http_request
 
@@ -62,6 +63,7 @@ class GitHubClient:
         )
         return diff
 
+    
     def react_comment(self, comment_id: int, reaction: str = "eyes") -> None:
         """
         Add a reaction to a pull request comment.
@@ -69,6 +71,9 @@ class GitHubClient:
         :param comment_id: Comment identifier.
         :param reaction: Reaction content.
         """
+        if not comment_id:
+            return
+
         try:
             http_request(
                 f"{self.api_base}/issues/comments/{comment_id}/reactions",
@@ -76,8 +81,9 @@ class GitHubClient:
                 headers=self._headers(),
                 body=json.dumps({"content": reaction}),
             )
-        except ReviewerError:
-            pass
+        except Exception as exc:
+            print(f"Warning: failed to add {reaction} reaction to comment #{comment_id}: {exc}", file=sys.stderr)
+
 
     def post_review(self, pr_number: int, commit_sha: str, body: str, event: str) -> None:
         """
