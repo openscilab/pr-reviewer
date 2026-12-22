@@ -118,7 +118,7 @@ def test_react_comment_custom_reaction(monkeypatch):
     assert json.loads(captured["body"]) == {"content": "rocket"}
 
 
-def test_react_comment_swallows_reviewer_error(monkeypatch):
+def test_react_comment_warns_on_error(monkeypatch, capsys):
     def mock_http(*args, **kwargs):
         raise ReviewerError("API error")
 
@@ -128,8 +128,10 @@ def test_react_comment_swallows_reviewer_error(monkeypatch):
 
     client.react_comment(123)
 
+    assert "Warning: failed to add eyes reaction to comment #123: API error" in capsys.readouterr().err
 
-def test_react_comment_does_not_swallow_other_errors(monkeypatch):
+
+def test_react_comment_warns_on_unexpected_error(monkeypatch, capsys):
     def mock_http(*args, **kwargs):
         raise ValueError("Unexpected")
 
@@ -137,8 +139,20 @@ def test_react_comment_does_not_swallow_other_errors(monkeypatch):
 
     client = GitHubClient("token", "owner/repo")
 
-    with pytest.raises(ValueError):
-        client.react_comment(123)
+    client.react_comment(123, "rocket")
+
+    assert "Warning: failed to add rocket reaction to comment #123: Unexpected" in capsys.readouterr().err
+
+
+def test_react_comment_without_comment_id(monkeypatch):
+    def mock_http(*args, **kwargs):
+        pytest.fail("HTTP request should not be called")
+
+    monkeypatch.setattr(github, "http_request", mock_http)
+
+    client = GitHubClient("token", "owner/repo")
+
+    client.react_comment(0)
 
 
 def test_post_review(monkeypatch):

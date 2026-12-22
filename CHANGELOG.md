@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Test system modified
 - `README.md` updated
 - AI provider calls refactored into separate functions
+- Comment reaction handling centralized in `GitHubClient` class
 ## [0.1] - 2026-12-15
 ### Added
 - Gemini provider
