@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 import json
-import sys
 import os
 import re
 import fnmatch
@@ -163,16 +162,13 @@ def run() -> int:
 
     if not comment_author or comment_author.lower() not in cfg.reviewer.allowed_users:
         print(f"@{comment_author} is not permitted to trigger reviews.")
-        if comment_id:
-            gh = GitHubClient(token=token, repo=repo)
-            gh.react_comment(comment_id, "-1")
+        gh = GitHubClient(token=token, repo=repo)
+        gh.react_comment(comment_id, "-1")
         return 0
 
     extra_note = comment_body[match.end() :].strip()
     gh = GitHubClient(token=token, repo=repo)
-
-    if comment_id:
-        gh.react_comment(comment_id, "eyes")
+    gh.react_comment(comment_id, "eyes")
     
     try:
         pr = gh.get_pr(pr_number)
@@ -193,12 +189,8 @@ def run() -> int:
                 gh.post_comment(pr_number, msg)
             else:
                 gh.post_review(pr_number, head_sha, msg, "COMMENT")
-
-            if comment_id:
-                try:
-                    gh.react_comment(comment_id, "rocket")
-                except Exception:
-                    print("Warning: failed to add success reaction", file=sys.stderr)
+            
+            gh.react_comment(comment_id, "rocket")
 
             return 0
 
@@ -218,15 +210,10 @@ def run() -> int:
         else:
             gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
 
-        if comment_id:
-            try:
-                gh.react_comment(comment_id, "rocket")
-            except Exception:
-                print("Warning: failed to add success reaction", file=sys.stderr)
+        gh.react_comment(comment_id, "rocket")
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
     except Exception:
-        if comment_id:
-            gh.react_comment(comment_id, "confused")
+        gh.react_comment(comment_id, "confused")
         raise
