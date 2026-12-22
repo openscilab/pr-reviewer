@@ -63,7 +63,6 @@ class GitHubClient:
         )
         return diff
 
-    
     def react_comment(self, comment_id: int, reaction: str = "eyes") -> None:
         """
         Add a reaction to a pull request comment.
