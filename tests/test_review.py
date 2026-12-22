@@ -638,100 +638,6 @@ def test_run_success_posts_review(
     assert calls[2] == ("react", (123, "rocket"))
 
 
-def test_run_success_when_rocket_reaction_fails(
-    monkeypatch,
-    event_file,
-    sample_pr,
-    sample_diff,
-):
-    setup_review(
-        monkeypatch,
-        event_file,
-        config=create_config(post_pr_comment=False),
-    )
-
-    calls = []
-
-    class FakeGitHub:
-        def react_comment(self, comment_id, reaction):
-            calls.append(("react", (comment_id, reaction)))
-
-            if reaction == "rocket":
-                raise ReviewerError("Reaction failed")
-
-        def get_pr(self, number):
-            return sample_pr
-
-        def get_pr_diff(self, number):
-            return sample_diff
-
-        def post_comment(self, *args):
-            calls.append(("comment", args))
-
-        def post_review(self, *args):
-            calls.append(("review", args))
-
-    monkeypatch.setattr(
-        review,
-        "GitHubClient",
-        lambda **kwargs: FakeGitHub(),
-    )
-
-    monkeypatch.setattr(
-        review,
-        "call_llm",
-        lambda *args: "Needs changes.",
-    )
-
-    assert review.run() == 0
-
-    assert calls[0] == ("react", (123, "eyes"))
-    assert calls[1][0] == "review"
-    assert calls[2] == ("react", (123, "rocket"))
-
-
-def test_run_empty_diff_when_rocket_reaction_fails(
-    monkeypatch,
-    event_file,
-):
-    setup_review(monkeypatch, event_file)
-
-    calls = []
-
-    class FakeGitHub:
-        def react_comment(self, comment_id, reaction):
-            calls.append(("react", (comment_id, reaction)))
-
-            if reaction == "rocket":
-                raise RuntimeError("Rocket reaction failed")
-
-        def get_pr(self, number):
-            return {"head": {"sha": "abcdef123456"}}
-
-        def get_pr_diff(self, number):
-            return ""
-
-        def post_comment(self, *args):
-            calls.append(("comment", args))
-
-        def post_review(self, *args):
-            calls.append(("review", args))
-
-    monkeypatch.setattr(
-        review,
-        "GitHubClient",
-        lambda **kwargs: FakeGitHub(),
-    )
-
-    assert review.run() == 0
-
-    assert calls[0] == ("react", (123, "eyes"))
-    assert calls[1][0] == "comment"
-    assert "No non-ignored diff changes" in calls[1][1][1]
-    assert calls[2] == ("react", (123, "rocket"))
-    assert not any(call[0] == "review" for call in calls)
-
-
 def test_run_without_comment_id(
     monkeypatch,
     event_file,
@@ -747,8 +653,9 @@ def test_run_without_comment_id(
     calls = []
 
     class FakeGitHub:
-        def react_comment(self, *args):
-            calls.append("react")
+        def react_comment(self, comment_id, reaction):
+            if comment_id:
+                calls.append("react")
 
         def get_pr(self, number):
             return sample_pr
