@@ -12,7 +12,7 @@
 ## Overview
 <p align="justify">
 PR-Reviewer is an AI-powered GitHub Action that automatically reviews pull requests using large language models (LLMs). It analyzes pull request descriptions and code changes, identifies potential issues, and posts review results directly to GitHub.
-It supports Gemini, OpenAI, Anthropic, and OpenRouter, with customizable review prompts and configuration options.
+It supports Gemini, OpenAI, Anthropic, OpenRouter, and Cerebras, with customizable review prompts and configuration options.
 </p>
 
 <table>
@@ -126,7 +126,7 @@ PR-Reviewer checks the comment author against `allowed_users`, analyzes the pull
 | `allowed_users` | `[]` | GitHub usernames allowed to trigger reviews. |
 | `max_diff_chars` | `60000` | Maximum number of diff characters processed. |
 | `ignore_patterns` | `[]` | File patterns excluded from the review. |
-| `provider` | `gemini` | AI provider. Supported values: `gemini`, `openai`, `anthropic`, `openrouter`. |
+| `provider` | `gemini` | AI provider. Supported values: `gemini`, `openai`, `anthropic`, `openrouter`, `cerebras`. |
 | `model` | `gemini-2.5-flash` | AI model used for the review. |
 | `temperature` | `0.1` | Controls the randomness of AI responses. |
 | `max_tokens` | `2048` | Maximum number of tokens generated. |
