@@ -69,7 +69,7 @@ def test_invalid_review_event(config_file):
 
 @pytest.mark.parametrize(
     "provider",
-    ["gemini", "openai", "anthropic", "openrouter"],
+    ["gemini", "openai", "anthropic", "openrouter", "cerebras"],
 )
 def test_supported_providers(config_file, provider):
     config = load_config(
