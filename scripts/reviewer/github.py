@@ -63,7 +63,7 @@ class GitHubClient:
         )
         return diff
 
-    def react_comment(self, comment_id: int, reaction: str = "eyes") -> None:
+    def react_comment(self, comment_id: int, reaction: str = "eyes") -> int | None:
         """
         Add a reaction to a pull request comment.
 
@@ -71,17 +71,40 @@ class GitHubClient:
         :param reaction: Reaction content.
         """
         if not comment_id:
-            return
+            return None
 
         try:
-            http_request(
+            _, raw = http_request(
                 f"{self.api_base}/issues/comments/{comment_id}/reactions",
                 method="POST",
                 headers=self._headers(),
                 body=json.dumps({"content": reaction}),
             )
+            data = json.loads(raw) if raw else {}
+            reaction_id = data.get("id")
+            return int(reaction_id) if reaction_id is not None else None
         except Exception as exc:
             print(f"Warning: failed to add {reaction} reaction to comment #{comment_id}: {exc}", file=sys.stderr)
+            return None
+
+    def remove_reaction(self, comment_id: int, reaction_id: int | None) -> None:
+        """
+        Remove a reaction from a pull request comment.
+
+        :param comment_id: Comment identifier.
+        :param reaction_id: Reaction identifier.
+        """
+        if not comment_id or not reaction_id:
+            return
+
+        try:
+            http_request(
+                f"{self.api_base}/issues/comments/{comment_id}/reactions/{reaction_id}",
+                method="DELETE",
+                headers=self._headers(),
+            )
+        except Exception as exc:
+            print(f"Warning: failed to remove reaction #{reaction_id} from comment #{comment_id}: {exc}", file=sys.stderr)
 
 
     def post_review(self, pr_number: int, commit_sha: str, body: str, event: str) -> None:
