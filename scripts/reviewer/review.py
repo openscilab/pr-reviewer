@@ -190,7 +190,7 @@ def run() -> int:
             else:
                 gh.post_review(pr_number, head_sha, msg, "COMMENT")
 
-            gh.delete_reaction(comment_id, eyes_reaction_id)
+            gh.remove_reaction(comment_id, eyes_reaction_id)
             gh.react_comment(comment_id, "rocket")
 
             return 0
@@ -211,12 +211,12 @@ def run() -> int:
         else:
             gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
 
-        gh.delete_reaction(comment_id, eyes_reaction_id)
+        gh.remove_reaction(comment_id, eyes_reaction_id)
         gh.react_comment(comment_id, "rocket")
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
     except Exception:
-        gh.delete_reaction(comment_id, eyes_reaction_id)
+        gh.remove_reaction(comment_id, eyes_reaction_id)
         gh.react_comment(comment_id, "confused")
         raise

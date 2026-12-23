@@ -163,7 +163,7 @@ def test_react_comment_without_comment_id(monkeypatch):
     assert client.react_comment(0) is None
 
 
-def test_delete_reaction(monkeypatch):
+def test_remove_reaction(monkeypatch):
     captured = {}
 
     def mock_http(url, **kwargs):
@@ -174,33 +174,33 @@ def test_delete_reaction(monkeypatch):
     monkeypatch.setattr(github, "http_request", mock_http)
 
     client = GitHubClient("token", "owner/repo")
-    client.delete_reaction(123, 999)
+    client.remove_reaction(123, 999)
 
     assert captured["url"].endswith("/issues/comments/123/reactions/999")
     assert captured["method"] == "DELETE"
 
 
-def test_delete_reaction_warns_on_error(monkeypatch, capsys):
+def test_remove_reaction_warns_on_error(monkeypatch, capsys):
     def mock_http(*args, **kwargs):
         raise ReviewerError("API error")
 
     monkeypatch.setattr(github, "http_request", mock_http)
 
     client = GitHubClient("token", "owner/repo")
-    client.delete_reaction(123, 999)
+    client.remove_reaction(123, 999)
 
     assert "Warning: failed to remove reaction #999 from comment #123: API error" in capsys.readouterr().err
 
 
 @pytest.mark.parametrize("comment_id,reaction_id", [(0, 999), (123, 0), (123, None)])
-def test_delete_reaction_skips_missing_ids(monkeypatch, comment_id, reaction_id):
+def test_remove_reaction_skips_missing_ids(monkeypatch, comment_id, reaction_id):
     def mock_http(*args, **kwargs):
         pytest.fail("HTTP request should not be called")
 
     monkeypatch.setattr(github, "http_request", mock_http)
 
     client = GitHubClient("token", "owner/repo")
-    client.delete_reaction(comment_id, reaction_id)
+    client.remove_reaction(comment_id, reaction_id)
 
 
 def test_post_review(monkeypatch):

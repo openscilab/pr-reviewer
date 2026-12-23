@@ -340,6 +340,9 @@ def test_run_authorization_is_case_insensitive(
         def react_comment(self, *args):
             pass
 
+        def remove_reaction(self, *args):
+            pass
+
         def get_pr(self, number):
             return sample_pr
 
@@ -378,6 +381,9 @@ def test_run_missing_head_sha(monkeypatch, event_file):
         def react_comment(self, *args):
             pass
 
+        def remove_reaction(self, *args):
+            pass
+
         def get_pr(self, number):
             return {"head": {"sha": ""}}
 
@@ -399,6 +405,10 @@ def test_run_error_adds_confused_reaction(monkeypatch, event_file):
     class FakeGitHub:
         def react_comment(self, *args):
             calls.append(args)
+            return 777 if args[1] == "eyes" else None
+
+        def remove_reaction(self, *args):
+            calls.append(("delete", args))
 
         def get_pr(self, number):
             raise ReviewerError("GitHub API error")
@@ -414,6 +424,7 @@ def test_run_error_adds_confused_reaction(monkeypatch, event_file):
 
     assert calls == [
         (123, "eyes"),
+        ("delete", (123, 777)),
         (123, "confused"),
     ]
 
@@ -429,6 +440,10 @@ def test_run_unexpected_error_adds_confused_reaction(
     class FakeGitHub:
         def react_comment(self, *args):
             calls.append(args)
+            return 777 if args[1] == "eyes" else None
+
+        def remove_reaction(self, *args):
+            calls.append(("delete", args))
 
         def get_pr(self, number):
             raise ValueError("Unexpected error")
@@ -444,6 +459,7 @@ def test_run_unexpected_error_adds_confused_reaction(
 
     assert calls == [
         (123, "eyes"),
+        ("delete", (123, 777)),
         (123, "confused"),
     ]
 
@@ -456,6 +472,10 @@ def test_run_empty_diff_posts_comment(monkeypatch, event_file):
     class FakeGitHub:
         def react_comment(self, *args):
             calls.append(("react", args))
+            return 777 if args[1] == "eyes" else None
+
+        def remove_reaction(self, *args):
+            calls.append(("remove_reaction", args))
 
         def get_pr(self, number):
             return {"head": {"sha": "abcdef123456"}}
@@ -479,7 +499,8 @@ def test_run_empty_diff_posts_comment(monkeypatch, event_file):
 
     assert calls[0] == ("react", (123, "eyes"))
     assert calls[1][0] == "comment"
-    assert calls[2] == ("react", (123, "rocket"))
+    assert calls[2] == ("remove_reaction", (123, 777))
+    assert calls[3] == ("react", (123, "rocket"))
     assert "No non-ignored diff changes" in calls[1][1][1]
     assert not any(call[0] == "review" for call in calls)
 
@@ -496,6 +517,10 @@ def test_run_empty_diff_posts_review(monkeypatch, event_file):
     class FakeGitHub:
         def react_comment(self, *args):
             calls.append(("react", args))
+            return 777 if args[1] == "eyes" else None
+
+        def remove_reaction(self, *args):
+            calls.append(("remove_reaction", args))
 
         def get_pr(self, number):
             return {"head": {"sha": "abcdef123456"}}
@@ -521,7 +546,8 @@ def test_run_empty_diff_posts_review(monkeypatch, event_file):
     assert calls[1][0] == "review"
     assert calls[1][1][1] == "abcdef123456"
     assert calls[1][1][3] == "COMMENT"
-    assert calls[2] == ("react", (123, "rocket"))
+    assert calls[2] == ("remove_reaction", (123, 777))
+    assert calls[3] == ("react", (123, "rocket"))
 
 
 def test_run_success_posts_comment(
@@ -542,6 +568,10 @@ def test_run_success_posts_comment(
     class FakeGitHub:
         def react_comment(self, *args):
             calls.append(("react", args))
+            return 777 if args[1] == "eyes" else None
+
+        def remove_reaction(self, *args):
+            calls.append(("remove_reaction", args))
 
         def get_pr(self, number):
             return sample_pr
@@ -571,7 +601,8 @@ def test_run_success_posts_comment(
 
     assert calls[0] == ("react", (123, "eyes"))
     assert calls[1][0] == "comment"
-    assert calls[2] == ("react", (123, "rocket"))
+    assert calls[2] == ("remove_reaction", (123, 777))
+    assert calls[3] == ("react", (123, "rocket"))
 
     body = calls[1][1][1]
     assert "Found a potential bug." in body
@@ -602,6 +633,10 @@ def test_run_success_posts_review(
     class FakeGitHub:
         def react_comment(self, *args):
             calls.append(("react", args))
+            return 777 if args[1] == "eyes" else None
+
+        def remove_reaction(self, *args):
+            calls.append(("remove_reaction", args))
 
         def get_pr(self, number):
             return sample_pr
@@ -635,7 +670,8 @@ def test_run_success_posts_review(
     assert calls[1][1][1] == "abcdef123456789"
     assert "Needs changes." in calls[1][1][2]
     assert calls[1][1][3] == "REQUEST_CHANGES"
-    assert calls[2] == ("react", (123, "rocket"))
+    assert calls[2] == ("remove_reaction", (123, 777))
+    assert calls[3] == ("react", (123, "rocket"))
 
 
 def test_run_without_comment_id(
@@ -656,6 +692,11 @@ def test_run_without_comment_id(
         def react_comment(self, comment_id, reaction):
             if comment_id:
                 calls.append("react")
+            return None
+
+        def remove_reaction(self, comment_id, reaction_id):
+            if comment_id and reaction_id:
+                calls.append("remove_reaction")
 
         def get_pr(self, number):
             return sample_pr
@@ -680,6 +721,7 @@ def test_run_without_comment_id(
 
     assert review.run() == 0
     assert "react" not in calls
+    assert "remove_reaction" not in calls
     assert "comment" in calls
 
 
@@ -700,6 +742,9 @@ def test_run_uses_github_token_fallback(
             captured["token"] = token
 
         def react_comment(self, *args):
+            pass
+
+        def remove_reaction(self, *args):
             pass
 
         def get_pr(self, number):
@@ -761,6 +806,9 @@ def test_run_filters_ignored_files(
         def react_comment(self, *args):
             pass
 
+        def remove_reaction(self, *args):
+            pass
+
         def get_pr(self, number):
             return sample_pr
 
@@ -796,6 +844,9 @@ def test_run_passes_extra_note_to_prompt(
 
     class FakeGitHub:
         def react_comment(self, *args):
+            pass
+
+        def remove_reaction(self, *args):
             pass
 
         def get_pr(self, number):
@@ -838,6 +889,9 @@ def test_run_passes_config_to_llm(
         def react_comment(self, *args):
             pass
 
+        def remove_reaction(self, *args):
+            pass
+
         def get_pr(self, number):
             return sample_pr
 
@@ -878,6 +932,9 @@ def test_run_llm_error_propagates(
 
     class FakeGitHub:
         def react_comment(self, *args):
+            pass
+
+        def remove_reaction(self, *args):
             pass
 
         def get_pr(self, number):
