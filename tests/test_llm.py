@@ -229,7 +229,7 @@ def test_anthropic_empty_content(monkeypatch):
         llm.call_llm(ai, "system", "user")
 
 
-@pytest.mark.parametrize("provider", ["openai", "openrouter"])
+@pytest.mark.parametrize("provider", ["openai", "openrouter", "cerebras"])
 def test_openai_compatible_success(monkeypatch, provider):
     monkeypatch.setenv("TEST_AI_KEY", "secret")
     ai = AIConfig(provider=provider, api_key_env="TEST_AI_KEY")
@@ -290,6 +290,22 @@ def test_openrouter_default_url(monkeypatch):
     llm.call_llm(ai, "system", "user")
 
     assert captured["url"] == "https://openrouter.ai/api/v1/chat/completions"
+
+
+def test_cerebras_default_url(monkeypatch):
+    monkeypatch.setenv("TEST_AI_KEY", "secret")
+    ai = AIConfig(provider="cerebras", api_key_env="TEST_AI_KEY")
+    captured = {}
+
+    def mock_http(url, **kwargs):
+        captured["url"] = url
+        return 200, '{"choices": [{"message": {"content": "OK"}}]}'
+
+    monkeypatch.setattr(llm, "http_request", mock_http)
+
+    llm.call_llm(ai, "system", "user")
+
+    assert captured["url"] == "https://api.cerebras.ai/v1/chat/completions"
 
 
 def test_openrouter_headers(monkeypatch):
@@ -456,6 +472,7 @@ def test_custom_timeout(ai_config, monkeypatch):
         ("openai", "call_openai"),
         ("anthropic", "call_anthropic"),
         ("openrouter", "call_openrouter"),
+        ("cerebras", "call_cerebras"),
     ],
 )
 def test_call_llm_delegates_to_provider(
