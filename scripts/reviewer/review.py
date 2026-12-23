@@ -168,8 +168,8 @@ def run() -> int:
 
     extra_note = comment_body[match.end() :].strip()
     gh = GitHubClient(token=token, repo=repo)
-    gh.react_comment(comment_id, "eyes")
-    
+    eyes_reaction_id = gh.react_comment(comment_id, "eyes")
+
     try:
         pr = gh.get_pr(pr_number)
         head_sha = ((pr.get("head") or {}).get("sha") or "").strip()
@@ -189,7 +189,8 @@ def run() -> int:
                 gh.post_comment(pr_number, msg)
             else:
                 gh.post_review(pr_number, head_sha, msg, "COMMENT")
-            
+
+            gh.delete_reaction(comment_id, eyes_reaction_id)
             gh.react_comment(comment_id, "rocket")
 
             return 0
@@ -210,10 +211,12 @@ def run() -> int:
         else:
             gh.post_review(pr_number, head_sha, body, cfg.reviewer.review_event)
 
+        gh.delete_reaction(comment_id, eyes_reaction_id)
         gh.react_comment(comment_id, "rocket")
 
         print(f"Reviewed PR #{pr_number} with {cfg.ai.provider}/{cfg.ai.model}.")
         return 0
     except Exception:
+        gh.delete_reaction(comment_id, eyes_reaction_id)
         gh.react_comment(comment_id, "confused")
         raise
