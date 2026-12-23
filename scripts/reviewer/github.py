@@ -71,7 +71,7 @@ class GitHubClient:
         :param reaction: Reaction content.
         """
         if not comment_id:
-            return None
+            return
 
         try:
             _, raw = http_request(

@@ -91,7 +91,7 @@ def test_react_comment(monkeypatch):
     def mock_http(url, **kwargs):
         captured["url"] = url
         captured.update(kwargs)
-        return 201, '{"id": 999}'
+        return 200, '{"id": 999}'
 
     monkeypatch.setattr(github, "http_request", mock_http)
 
