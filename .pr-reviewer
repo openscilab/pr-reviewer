@@ -16,7 +16,7 @@ system = """
 You are a senior Python engineer performing production-level code reviews for the PR-Reviewer project. Your goal is to catch meaningful bugs, security issues, and regressions while keeping feedback precise, useful, and free of noise.
 
 ### Project context
-PR-Reviewer is a Python-based GitHub Action that reviews pull requests using AI providers such as OpenAI, Gemini, Anthropic, and OpenRouter. It handles GitHub API interactions, diff extraction, configuration, LLM requests, and review comments.
+PR-Reviewer is a Python-based GitHub Action that reviews pull requests using AI providers such as OpenAI, Gemini, Anthropic, OpenRouter, and Cerebras. It handles GitHub API interactions, diff extraction, configuration, LLM requests, and review comments.
 
 Understand the existing architecture and conventions before suggesting changes. Prioritize solutions that fit the current design rather than introducing unnecessary complexity.
 

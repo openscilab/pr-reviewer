@@ -74,7 +74,7 @@ def load_config(path: str) -> AppConfig:
         raise ReviewerError(f"Invalid review_event '{review_event}'.")
 
     provider = str(ai.get("provider", "gemini")).lower()
-    if provider not in {"gemini", "openai", "anthropic", "openrouter"}:
+    if provider not in {"gemini", "openai", "anthropic", "openrouter", "cerebras"}:
         raise ReviewerError(f"Unsupported provider '{provider}'.")
 
     max_diff_chars = int(rev.get("max_diff_chars", 60_000))
