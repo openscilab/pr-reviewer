@@ -408,7 +408,7 @@ def test_run_error_adds_confused_reaction(monkeypatch, event_file):
             return 777 if args[1] == "eyes" else None
 
         def remove_reaction(self, *args):
-            calls.append(("delete", args))
+            calls.append(("remove", args))
 
         def get_pr(self, number):
             raise ReviewerError("GitHub API error")
@@ -424,7 +424,7 @@ def test_run_error_adds_confused_reaction(monkeypatch, event_file):
 
     assert calls == [
         (123, "eyes"),
-        ("delete", (123, 777)),
+        ("remove", (123, 777)),
         (123, "confused"),
     ]
 
@@ -443,7 +443,7 @@ def test_run_unexpected_error_adds_confused_reaction(
             return 777 if args[1] == "eyes" else None
 
         def remove_reaction(self, *args):
-            calls.append(("delete", args))
+            calls.append(("remove", args))
 
         def get_pr(self, number):
             raise ValueError("Unexpected error")
@@ -459,7 +459,7 @@ def test_run_unexpected_error_adds_confused_reaction(
 
     assert calls == [
         (123, "eyes"),
-        ("delete", (123, 777)),
+        ("remove", (123, 777)),
         (123, "confused"),
     ]
 
