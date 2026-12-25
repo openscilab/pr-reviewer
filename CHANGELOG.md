@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Reaction to comments after a successful review
 - Support for removing comment reactions
 - Cerebras provider
+- NVIDIA provider
 ### Changed
 - Test system modified
 - `README.md` updated
