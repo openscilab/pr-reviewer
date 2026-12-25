@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Reaction to comments from unauthorized users attempting to trigger reviews
 - Reaction to comments when a review fails due to an error
 - Reaction to comments after a successful review
+- Support for removing comment reactions
 - Cerebras provider
 ### Changed
 - Test system modified

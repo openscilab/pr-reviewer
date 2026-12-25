@@ -91,16 +91,25 @@ def test_react_comment(monkeypatch):
     def mock_http(url, **kwargs):
         captured["url"] = url
         captured.update(kwargs)
-        return 200, "{}"
+        return 200, '{"id": 999}'
 
     monkeypatch.setattr(github, "http_request", mock_http)
 
     client = GitHubClient("token", "owner/repo")
-    client.react_comment(123)
+    reaction_id = client.react_comment(123)
 
+    assert reaction_id == 999
     assert captured["url"].endswith("/issues/comments/123/reactions")
     assert captured["method"] == "POST"
     assert json.loads(captured["body"]) == {"content": "eyes"}
+
+
+def test_react_comment_without_id_in_response(monkeypatch):
+    monkeypatch.setattr(github, "http_request", lambda *a, **k: (201, "{}"))
+
+    client = GitHubClient("token", "owner/repo")
+
+    assert client.react_comment(123) is None
 
 
 def test_react_comment_custom_reaction(monkeypatch):
@@ -126,8 +135,7 @@ def test_react_comment_warns_on_error(monkeypatch, capsys):
 
     client = GitHubClient("token", "owner/repo")
 
-    client.react_comment(123)
-
+    assert client.react_comment(123) is None
     assert "Warning: failed to add eyes reaction to comment #123: API error" in capsys.readouterr().err
 
 
@@ -152,7 +160,47 @@ def test_react_comment_without_comment_id(monkeypatch):
 
     client = GitHubClient("token", "owner/repo")
 
-    client.react_comment(0)
+    assert client.react_comment(0) is None
+
+
+def test_remove_reaction(monkeypatch):
+    captured = {}
+
+    def mock_http(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return 204, ""
+
+    monkeypatch.setattr(github, "http_request", mock_http)
+
+    client = GitHubClient("token", "owner/repo")
+    client.remove_reaction(123, 999)
+
+    assert captured["url"].endswith("/issues/comments/123/reactions/999")
+    assert captured["method"] == "DELETE"
+
+
+def test_remove_reaction_warns_on_error(monkeypatch, capsys):
+    def mock_http(*args, **kwargs):
+        raise ReviewerError("API error")
+
+    monkeypatch.setattr(github, "http_request", mock_http)
+
+    client = GitHubClient("token", "owner/repo")
+    client.remove_reaction(123, 999)
+
+    assert "Warning: failed to remove reaction #999 from comment #123: API error" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("comment_id,reaction_id", [(0, 999), (123, 0), (123, None)])
+def test_remove_reaction_skips_missing_ids(monkeypatch, comment_id, reaction_id):
+    def mock_http(*args, **kwargs):
+        pytest.fail("HTTP request should not be called")
+
+    monkeypatch.setattr(github, "http_request", mock_http)
+
+    client = GitHubClient("token", "owner/repo")
+    client.remove_reaction(comment_id, reaction_id)
 
 
 def test_post_review(monkeypatch):
