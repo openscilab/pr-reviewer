@@ -171,6 +171,29 @@ def call_cerebras(
     )
 
 
+def call_nvidia(
+    ai: AIConfig,
+    system_prompt: str,
+    user_prompt: str,
+    api_key: str,
+) -> str:
+    """
+    Generate a review using NVIDIA.
+
+    :param ai: AI provider configuration.
+    :param system_prompt: System instructions for the AI provider.
+    :param user_prompt: User prompt containing pull request information.
+    :param api_key: AI provider API key.
+    """
+    return _call_openai_compatible(
+        ai,
+        system_prompt,
+        user_prompt,
+        api_key,
+        "https://integrate.api.nvidia.com/v1",
+    )
+
+
 def _call_openai_compatible(
     ai: AIConfig,
     system_prompt: str,
@@ -246,5 +269,8 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
 
     if ai.provider == "cerebras":
         return call_cerebras(ai, system_prompt, user_prompt, api_key)
+
+    if ai.provider == "nvidia":
+        return call_nvidia(ai, system_prompt, user_prompt, api_key)
 
     return call_openai(ai, system_prompt, user_prompt, api_key)
