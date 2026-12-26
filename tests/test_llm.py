@@ -514,6 +514,7 @@ def test_call_llm_delegates_to_provider(
 
     monkeypatch.setitem(llm.PROVIDER_HANDLERS, provider, mock_provider)
 
+    assert llm.PROVIDER_HANDLERS[provider] is getattr(llm, f"call_{provider}")
     assert llm.call_llm(ai, "system", "user") == "Review result"
     assert captured["ai"] is ai
     assert captured["system_prompt"] == "system"
