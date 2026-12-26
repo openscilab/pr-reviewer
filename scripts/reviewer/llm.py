@@ -246,6 +246,15 @@ def _call_openai_compatible(
     return text
 
 
+PROVIDER_HANDLERS = {
+    "gemini": call_gemini,
+    "anthropic": call_anthropic,
+    "openrouter": call_openrouter,
+    "cerebras": call_cerebras,
+    "nvidia": call_nvidia,
+    "openai": call_openai,
+}
+
 def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
     """
     Generate a review using the configured AI provider.
@@ -258,19 +267,5 @@ def call_llm(ai: AIConfig, system_prompt: str, user_prompt: str) -> str:
     if not api_key:
         raise ReviewerError(f"Environment variable '{ai.api_key_env}' is not set.")
 
-    if ai.provider == "gemini":
-        return call_gemini(ai, system_prompt, user_prompt, api_key)
-
-    if ai.provider == "anthropic":
-        return call_anthropic(ai, system_prompt, user_prompt, api_key)
-
-    if ai.provider == "openrouter":
-        return call_openrouter(ai, system_prompt, user_prompt, api_key)
-
-    if ai.provider == "cerebras":
-        return call_cerebras(ai, system_prompt, user_prompt, api_key)
-
-    if ai.provider == "nvidia":
-        return call_nvidia(ai, system_prompt, user_prompt, api_key)
-
-    return call_openai(ai, system_prompt, user_prompt, api_key)
+    handler = PROVIDER_HANDLERS.get(ai.provider, call_openai)
+    return handler(ai, system_prompt, user_prompt, api_key)
