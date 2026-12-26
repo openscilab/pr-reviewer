@@ -512,11 +512,28 @@ def test_call_llm_delegates_to_provider(
         captured["api_key"] = api_key
         return "Review result"
 
+    assert llm.PROVIDER_HANDLERS[provider] is getattr(llm, function)
+
     monkeypatch.setitem(llm.PROVIDER_HANDLERS, provider, mock_provider)
 
-    assert llm.PROVIDER_HANDLERS[provider] is getattr(llm, f"call_{provider}")
     assert llm.call_llm(ai, "system", "user") == "Review result"
     assert captured["ai"] is ai
     assert captured["system_prompt"] == "system"
     assert captured["user_prompt"] == "user"
     assert captured["api_key"] == "secret"
+
+
+def test_call_llm_unknown_provider_falls_back_to_openai(monkeypatch):
+    monkeypatch.setenv("TEST_AI_KEY", "secret")
+    ai = AIConfig(provider="unknown", api_key_env="TEST_AI_KEY")
+    captured = {}
+
+    def mock_openai(ai, system_prompt, user_prompt, api_key):
+        captured["provider"] = ai.provider
+        captured["api_key"] = api_key
+        return "Fallback result"
+
+    monkeypatch.setitem(llm.PROVIDER_HANDLERS, "openai", mock_openai)
+
+    assert llm.call_llm(ai, "system", "user") == "Fallback result"
+    assert captured == {"provider": "unknown", "api_key": "secret"}
