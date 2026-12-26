@@ -512,10 +512,29 @@ def test_call_llm_delegates_to_provider(
         captured["api_key"] = api_key
         return "Review result"
 
-    monkeypatch.setattr(llm, function, mock_provider)
+    assert llm.PROVIDER_HANDLERS[provider] is getattr(llm, function)
+
+    monkeypatch.setitem(llm.PROVIDER_HANDLERS, provider, mock_provider)
 
     assert llm.call_llm(ai, "system", "user") == "Review result"
     assert captured["ai"] is ai
     assert captured["system_prompt"] == "system"
     assert captured["user_prompt"] == "user"
     assert captured["api_key"] == "secret"
+
+
+def test_call_llm_unknown_provider_falls_back_to_openai(monkeypatch):
+    monkeypatch.setenv("TEST_AI_KEY", "secret")
+    ai = AIConfig(provider="unknown", api_key_env="TEST_AI_KEY")
+    captured = {}
+
+    def mock_http(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return 200, '{"choices": [{"message": {"content": "Fallback result"}}]}'
+
+    monkeypatch.setattr(llm, "http_request", mock_http)
+
+    assert llm.call_llm(ai, "system", "user") == "Fallback result"
+    assert captured["url"] == "https://api.openai.com/v1/chat/completions"
+    assert captured["headers"]["Authorization"] == "Bearer secret"
