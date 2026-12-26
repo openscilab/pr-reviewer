@@ -528,12 +528,13 @@ def test_call_llm_unknown_provider_falls_back_to_openai(monkeypatch):
     ai = AIConfig(provider="unknown", api_key_env="TEST_AI_KEY")
     captured = {}
 
-    def mock_openai(ai, system_prompt, user_prompt, api_key):
-        captured["provider"] = ai.provider
-        captured["api_key"] = api_key
-        return "Fallback result"
+    def mock_http(url, **kwargs):
+        captured["url"] = url
+        captured.update(kwargs)
+        return 200, '{"choices": [{"message": {"content": "Fallback result"}}]}'
 
-    monkeypatch.setitem(llm.PROVIDER_HANDLERS, "openai", mock_openai)
+    monkeypatch.setattr(llm, "http_request", mock_http)
 
     assert llm.call_llm(ai, "system", "user") == "Fallback result"
-    assert captured == {"provider": "unknown", "api_key": "secret"}
+    assert captured["url"] == "https://api.openai.com/v1/chat/completions"
+    assert captured["headers"]["Authorization"] == "Bearer secret"
