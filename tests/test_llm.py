@@ -512,7 +512,7 @@ def test_call_llm_delegates_to_provider(
         captured["api_key"] = api_key
         return "Review result"
 
-    monkeypatch.setattr(llm, function, mock_provider)
+    monkeypatch.setitem(llm.PROVIDER_HANDLERS, provider, mock_provider)
 
     assert llm.call_llm(ai, "system", "user") == "Review result"
     assert captured["ai"] is ai
