@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - `README.md` updated
 - AI provider calls refactored into separate functions
 - Comment reaction handling centralized in `GitHubClient` class
-- Provider dispatch in `call_llm` function simplified 
+- Provider dispatch in `call_llm` function simplified
+- `run` function modified
 ## [0.1] - 2026-12-15
 ### Added
 - Gemini provider
