@@ -92,7 +92,7 @@ ignore_patterns = ["*.lock", "dist/*"]
 provider = "openrouter"
 model = "openrouter/free"
 temperature = 0.1
-max_tokens = 2048
+max_tokens = 32768
 timeout = 120
 
 [prompt]
@@ -129,7 +129,7 @@ PR-Reviewer checks the comment author against `allowed_users`, analyzes the pull
 | `provider` | `gemini` | AI provider. Supported values: `gemini`, `openai`, `anthropic`, `openrouter`, `cerebras`, `nvidia`. |
 | `model` | `gemini-2.5-flash` | AI model used for the review. |
 | `temperature` | `0.1` | Controls the randomness of AI responses. |
-| `max_tokens` | `2048` | Maximum number of tokens generated. |
+| `max_tokens` | `32768` | Maximum number of tokens generated. |
 | `timeout` | `120` | Maximum duration of AI provider HTTP requests in seconds. |
 | `base_url` | `""` | Optional custom API base URL. |
 | `system`   | Senior software engineer | Custom system prompt.|
