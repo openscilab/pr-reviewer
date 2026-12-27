@@ -160,14 +160,13 @@ def run() -> int:
         print(f"Trigger '{cfg.reviewer.mention}' not found.")
         return 0
 
+    gh = GitHubClient(token=token, repo=repo)
     if not comment_author or comment_author.lower() not in cfg.reviewer.allowed_users:
         print(f"@{comment_author} is not permitted to trigger reviews.")
-        gh = GitHubClient(token=token, repo=repo)
         gh.react_comment(comment_id, "-1")
         return 0
 
     extra_note = comment_body[match.end() :].strip()
-    gh = GitHubClient(token=token, repo=repo)
     eyes_reaction_id = gh.react_comment(comment_id, "eyes")
 
     try:
