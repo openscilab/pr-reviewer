@@ -244,3 +244,125 @@ def test_http_request_network_error_sanitized(monkeypatch):
     assert secret not in str(exc.value)
     assert url not in str(exc.value)
     assert exc.value.__cause__ is None
+
+
+def test_http_request_retries_success(monkeypatch):
+    import requests
+    import reviewer.utils as utils
+
+    calls = {"count": 0}
+    delays = []
+
+    def mock_request(**kwargs):
+        calls["count"] += 1
+
+        if calls["count"] < 3:
+            raise requests.Timeout()
+
+        class Response:
+            status_code = 200
+            content = b"OK"
+
+            def raise_for_status(self):
+                pass
+
+        return Response()
+
+    monkeypatch.setattr(requests, "request", mock_request)
+    monkeypatch.setattr(utils.time, "sleep", delays.append)
+
+    status, body = http_request(
+        "https://example.com",
+        max_retries=3,
+    )
+
+    assert status == 200
+    assert body == "OK"
+    assert calls["count"] == 3
+    assert delays == [1, 2]
+
+
+def test_http_request_retries_exhausted(monkeypatch):
+    import requests
+    import reviewer.utils as utils
+
+    calls = {"count": 0}
+    delays = []
+
+    def mock_request(**kwargs):
+        calls["count"] += 1
+        raise requests.Timeout()
+
+    monkeypatch.setattr(requests, "request", mock_request)
+    monkeypatch.setattr(utils.time, "sleep", delays.append)
+
+    with pytest.raises(ReviewerError, match="Network request failed"):
+        http_request(
+            "https://example.com",
+            max_retries=2,
+        )
+
+    assert calls["count"] == 3
+    assert delays == [1, 2]
+
+
+def test_http_request_does_not_retry_client_errors(monkeypatch):
+    import requests
+    import reviewer.utils as utils
+
+    calls = {"count": 0}
+
+    def mock_request(**kwargs):
+        calls["count"] += 1
+        response = requests.Response()
+        response.status_code = 400
+        raise requests.HTTPError(response=response)
+
+    monkeypatch.setattr(requests, "request", mock_request)
+    monkeypatch.setattr(utils.time, "sleep", lambda _: None)
+
+    with pytest.raises(ReviewerError, match="HTTP 400"):
+        http_request(
+            "https://example.com",
+            max_retries=3,
+        )
+
+    assert calls["count"] == 1
+
+
+def test_http_request_retries_rate_limit(monkeypatch):
+    import requests
+    import reviewer.utils as utils
+
+    calls = {"count": 0}
+    delays = []
+
+    def mock_request(**kwargs):
+        calls["count"] += 1
+
+        if calls["count"] == 1:
+            response = requests.Response()
+            response.status_code = 429
+            raise requests.HTTPError(response=response)
+
+        class Response:
+            status_code = 200
+            content = b"OK"
+
+            def raise_for_status(self):
+                pass
+
+        return Response()
+
+    monkeypatch.setattr(requests, "request", mock_request)
+    monkeypatch.setattr(utils.time, "sleep", delays.append)
+
+    status, body = http_request(
+        "https://example.com",
+        max_retries=2,
+    )
+
+    assert status == 200
+    assert body == "OK"
+    assert calls["count"] == 2
+    assert delays == [1]
