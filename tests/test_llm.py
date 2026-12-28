@@ -49,6 +49,7 @@ def test_gemini_success(ai_config, monkeypatch):
 
     payload = json.loads(captured["body"])
     assert captured["timeout"] == ai_config.timeout
+    assert captured["max_retries"] == ai_config.max_retries
     assert payload["systemInstruction"]["parts"][0]["text"] == "system"
     assert payload["contents"][0]["parts"][0]["text"] == "user"
     assert payload["generationConfig"]["temperature"] == 0.2
@@ -187,6 +188,7 @@ def test_anthropic_success(monkeypatch):
     assert captured["headers"]["x-api-key"] == "secret"
     assert captured["headers"]["anthropic-version"] == "2023-06-01"
     assert captured["timeout"] == ai.timeout
+    assert captured["max_retries"] == ai.max_retries
 
     payload = json.loads(captured["body"])
     assert payload["model"] == ai.model
@@ -252,6 +254,7 @@ def test_openai_compatible_success(monkeypatch, provider):
     assert captured["url"].endswith("/chat/completions")
     assert captured["headers"]["Authorization"] == "Bearer secret"
     assert captured["timeout"] == ai.timeout
+    assert captured["max_retries"] == ai.max_retries
 
     payload = json.loads(captured["body"])
     assert payload["messages"] == [
