@@ -22,6 +22,7 @@ def test_default_config_values(config_file):
     assert config.ai.temperature == 0.1
     assert config.ai.max_tokens == 16384
     assert config.ai.timeout == 120
+    assert config.ai.max_retries == 3
     assert config.prompt.system == PromptConfig.system
 
 
@@ -102,6 +103,17 @@ def test_invalid_timeout(config_file, value):
         load_config(config_file(f"[ai]\ntimeout = {value}"))
 
 
+@pytest.mark.parametrize("value", [-1])
+def test_invalid_max_retries(config_file, value):
+    with pytest.raises(ReviewerError, match="max_retries must be >= 0"):
+        load_config(config_file(f"[ai]\nmax_retries = {value}"))
+
+
+def test_zero_max_retries(config_file):
+    config = load_config(config_file("[ai]\nmax_retries = 0"))
+    assert config.ai.max_retries == 0
+
+
 def test_custom_ai_config(config_file):
     config = load_config(config_file("""
 [ai]
@@ -109,6 +121,7 @@ provider = "OPENAI"
 model = " gpt-test "
 temperature = 0.5
 max_tokens = 500
+max_retries = 5
 timeout = 30
 api_key_env = " CUSTOM_KEY "
 base_url = " https://example.com/// "
@@ -118,6 +131,7 @@ base_url = " https://example.com/// "
     assert config.ai.model == "gpt-test"
     assert config.ai.temperature == 0.5
     assert config.ai.max_tokens == 500
+    assert config.ai.max_retries == 5
     assert config.ai.timeout == 30
     assert config.ai.api_key_env == "CUSTOM_KEY"
     assert config.ai.base_url == " https://example.com///".strip().rstrip("/")
