@@ -20,7 +20,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Comment reaction handling centralized in `GitHubClient` class
 - Provider dispatch in `call_llm` function simplified
 - `run` function modified
-- Default `max_tokens` increased to 32768
+- Default `max_tokens` increased to 16384
 ## [0.1] - 2026-12-15
 ### Added
 - Gemini provider

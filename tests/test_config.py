@@ -20,7 +20,7 @@ def test_default_config_values(config_file):
     assert config.ai.provider == "gemini"
     assert config.ai.model == "gemini-2.5-flash"
     assert config.ai.temperature == 0.1
-    assert config.ai.max_tokens == 32768
+    assert config.ai.max_tokens == 16384
     assert config.ai.timeout == 120
     assert config.prompt.system == PromptConfig.system
 
