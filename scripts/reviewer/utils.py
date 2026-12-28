@@ -26,6 +26,7 @@ def http_request(
     :param headers: Request headers.
     :param body: Request body.
     :param timeout: Request timeout in seconds.
+    :param max_retries: Maximum number of retries for failed API requests.
     """
     data = body.encode("utf-8") if isinstance(body, str) else body
 
