@@ -29,6 +29,7 @@ class AIConfig:
     temperature: float = 0.1
     max_tokens: int = 16384
     timeout: int = 120
+    max_retries: int = 3
     api_key_env: str = "AI_API_KEY"
     base_url: str = ""
 
@@ -84,6 +85,10 @@ def load_config(path: str) -> AppConfig:
     timeout = int(ai.get("timeout", 120))
     if timeout <= 0:
         raise ReviewerError("timeout must be > 0.")
+    
+    max_retries = int(ai.get("max_retries", 3))
+    if max_retries < 0:
+        raise ReviewerError("max_retries must be >= 0.")
 
     return AppConfig(
         reviewer=ReviewerConfig(
@@ -100,6 +105,7 @@ def load_config(path: str) -> AppConfig:
             temperature=float(ai.get("temperature", 0.1)),
             max_tokens=int(ai.get("max_tokens", 16384)),
             timeout=timeout,
+            max_retries=max_retries,
             api_key_env=str(ai.get("api_key_env", "AI_API_KEY")).strip(),
             base_url=str(ai.get("base_url", "")).strip().rstrip("/"),
         ),
