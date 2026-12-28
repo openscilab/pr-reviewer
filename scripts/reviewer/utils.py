@@ -2,6 +2,7 @@
 """Common utilities and exceptions for PR Reviewer."""
 
 from __future__ import annotations
+import time
 import requests
 
 
@@ -15,6 +16,7 @@ def http_request(
     headers: dict[str, str] | None = None,
     body: bytes | str | None = None,
     timeout: int = 60,
+    max_retries: int = 0,
 ) -> tuple[int, str]:
     """
     Send an HTTP request and handle request errors.
@@ -27,30 +29,43 @@ def http_request(
     """
     data = body.encode("utf-8") if isinstance(body, str) else body
 
-    try:
-        response = requests.request(
-            method=method,
-            url=url,
-            headers=headers or {},
-            data=data,
-            timeout=timeout,
-            allow_redirects=False,
-        )
+    for attempt in range(max_retries + 1):
+        try:
+            response = requests.request(
+                method=method,
+                url=url,
+                headers=headers or {},
+                data=data,
+                timeout=timeout,
+                allow_redirects=False,
+            )
 
-        response.raise_for_status()
+            response.raise_for_status()
 
-        return (
-            response.status_code,
-            response.content.decode("utf-8", errors="replace"),
-        )
+            return (
+                response.status_code,
+                response.content.decode("utf-8", errors="replace"),
+            )
 
-    except requests.HTTPError as exc:
-        response = exc.response
-        status_code = response.status_code if response is not None else "unknown"
+        except requests.HTTPError as exc:
+            response = exc.response
+            status_code = response.status_code if response is not None else "unknown"
 
-        raise ReviewerError(
-            f"HTTP {status_code} request failed."
-        ) from None
+            if (
+                attempt < max_retries
+                and response is not None
+                and (status_code == 429 or status_code >= 500)
+            ):
+                time.sleep(2 ** attempt)
+                continue
 
-    except requests.RequestException:
-        raise ReviewerError("Network request failed.") from None
+            raise ReviewerError(
+                f"HTTP {status_code} request failed."
+            ) from None
+
+        except requests.RequestException:
+            if attempt < max_retries:
+                time.sleep(2 ** attempt)
+                continue
+
+            raise ReviewerError("Network request failed.") from None
