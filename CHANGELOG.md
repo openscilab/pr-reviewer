@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - NVIDIA provider
 ### Changed
 - Test system modified
+- Validation system modified
 - `README.md` updated
 - AI provider calls refactored into separate functions
 - Comment reaction handling centralized in `GitHubClient` class
