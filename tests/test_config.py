@@ -109,6 +109,12 @@ def test_invalid_max_retries(config_file, value):
         load_config(config_file(f"[ai]\nmax_retries = {value}"))
 
 
+@pytest.mark.parametrize("value", [0, -1])
+def test_invalid_max_tokens(config_file, value):
+    with pytest.raises(ReviewerError, match="max_tokens must be > 0"):
+        load_config(config_file(f"[ai]\nmax_tokens = {value}"))
+
+
 def test_zero_max_retries(config_file):
     config = load_config(config_file("[ai]\nmax_retries = 0"))
     assert config.ai.max_retries == 0
