@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 ### Added
 - Configurable HTTP request timeout for AI providers through the `timeout` option
+- Configurable retry count for AI provider HTTP requests through the `max_retries` option
 - Reaction to comments from unauthorized users attempting to trigger reviews
 - Reaction to comments when a review fails due to an error
 - Reaction to comments after a successful review

@@ -94,6 +94,7 @@ model = "openrouter/free"
 temperature = 0.1
 max_tokens = 16384
 timeout = 120
+max_retries = 3
 
 [prompt]
 system = """
@@ -131,6 +132,7 @@ PR-Reviewer checks the comment author against `allowed_users`, analyzes the pull
 | `temperature` | `0.1` | Controls the randomness of AI responses. |
 | `max_tokens` | `16384` | Maximum number of tokens generated. |
 | `timeout` | `120` | Maximum duration of AI provider HTTP requests in seconds. |
+| `max_retries` | `3` | Maximum number of retries for failed AI API requests. |
 | `base_url` | `""` | Optional custom API base URL. |
 | `system`   | Senior software engineer | Custom system prompt.|
 

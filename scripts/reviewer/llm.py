@@ -40,6 +40,7 @@ def call_gemini(
         headers={"Content-Type": "application/json"},
         body=json.dumps(payload),
         timeout=ai.timeout,
+        max_retries=ai.max_retries,
     )
     data = json.loads(raw)
     candidates = data.get("candidates") or []
@@ -85,6 +86,7 @@ def call_anthropic(
         headers=headers,
         body=json.dumps(payload),
         timeout=ai.timeout,
+        max_retries=ai.max_retries,
     )
     data = json.loads(raw)
     blocks = data.get("content") or []
@@ -235,6 +237,7 @@ def _call_openai_compatible(
         headers=headers,
         body=json.dumps(payload),
         timeout=ai.timeout,
+        max_retries=ai.max_retries,
     )
     data = json.loads(raw)
     choices = data.get("choices") or []
