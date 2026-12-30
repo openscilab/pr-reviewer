@@ -80,11 +80,11 @@ def load_config(path: str) -> AppConfig:
     prompt = raw.get("prompt", {})
 
     review_event = str(rev.get("review_event", "COMMENT")).upper()
-    if review_event not in {"COMMENT", "REQUEST_CHANGES", "APPROVE"}:
+    if review_event not in ALLOWED_REVIEW_EVENTS:
         raise ReviewerError(f"Invalid review_event '{review_event}'.")
 
     provider = str(ai.get("provider", "gemini")).lower()
-    if provider not in {"gemini", "openai", "anthropic", "openrouter", "cerebras", "nvidia"}:
+    if provider not in SUPPORTED_PROVIDERS:
         raise ReviewerError(f"Unsupported provider '{provider}'.")
 
     max_diff_chars = int(rev.get("max_diff_chars", 60_000))
