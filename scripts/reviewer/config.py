@@ -90,6 +90,10 @@ def load_config(path: str) -> AppConfig:
     if max_retries < 0:
         raise ReviewerError("max_retries must be >= 0.")
 
+    max_tokens = int(ai.get("max_tokens", 16384))
+    if max_tokens <= 0:
+        raise ReviewerError("max_tokens must be > 0.")
+
     return AppConfig(
         reviewer=ReviewerConfig(
             mention=str(rev.get("mention", "@pr-reviewer review")).strip(),
@@ -103,7 +107,7 @@ def load_config(path: str) -> AppConfig:
             provider=provider,
             model=str(ai.get("model", "gemini-2.5-flash")).strip(),
             temperature=float(ai.get("temperature", 0.1)),
-            max_tokens=int(ai.get("max_tokens", 16384)),
+            max_tokens=max_tokens,
             timeout=timeout,
             max_retries=max_retries,
             api_key_env=str(ai.get("api_key_env", "AI_API_KEY")).strip(),
