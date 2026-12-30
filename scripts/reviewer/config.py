@@ -8,7 +8,14 @@ from dataclasses import dataclass, field
 from reviewer.utils import ReviewerError
 
 ALLOWED_REVIEW_EVENTS = {"COMMENT", "REQUEST_CHANGES", "APPROVE"}
-
+SUPPORTED_PROVIDERS = {
+    "gemini",
+    "openai",
+    "anthropic",
+    "openrouter",
+    "cerebras",
+    "nvidia",
+}
 
 @dataclass(frozen=True)
 class ReviewerConfig:
