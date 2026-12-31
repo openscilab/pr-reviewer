@@ -31,6 +31,13 @@ It supports Gemini, OpenAI, Anthropic, OpenRouter, Cerebras, and NVIDIA, with cu
             </td>
     </tr>
 </table>
+<table>
+    <tr> 
+        <td align="center">Code Quality</td>
+        <td align="center"></td>
+        <td align="center"></td>
+    </tr>
+</table>
 
 
 ## Usage
