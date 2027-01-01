@@ -31,6 +31,13 @@ It supports Gemini, OpenAI, Anthropic, OpenRouter, Cerebras, and NVIDIA, with cu
             </td>
     </tr>
 </table>
+<table>
+    <tr> 
+        <td align="center">Code Quality</td>
+        <td align="center"><a href="https://www.codefactor.io/repository/github/openscilab/pr-reviewer"><img src="https://www.codefactor.io/repository/github/openscilab/pr-reviewer/badge" alt="CodeFactor"></a></td>
+        <td align="center"><a href="https://app.codacy.com/gh/openscilab/pr-reviewer/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade"><img src="https://app.codacy.com/project/badge/Grade/6e715063b7f84a4a9f4e19a1d9550799"></a></td>
+    </tr>
+</table>
 
 
 ## Usage
